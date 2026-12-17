@@ -13,7 +13,6 @@
     "build": "next build",
     "build:export": "node scripts/build-export.mjs",
     "start": "next start --hostname 127.0.0.1 --port 3000",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "node --no-warnings=ExperimentalWarning --import ./tests/ts-hook-register.mjs --test tests/unit/*.test.mjs",
     "test:e2e": "node --no-warnings=ExperimentalWarning --import ./tests/ts-hook-register.mjs --test tests/e2e/*.test.mjs",

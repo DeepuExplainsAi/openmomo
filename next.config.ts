@@ -26,12 +26,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // Lint + typecheck run as their own CI/script steps (`pnpm lint`,
-  // `pnpm typecheck` with tsc --noEmit — the enforced gates). The build keeps
-  // its own copy of these checks off to avoid double-running the compiler.
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  // Typecheck runs as its own CI step (`pnpm typecheck`, tsc --noEmit);
+  // the build skips its own copy to avoid double-running the compiler.
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -43,15 +39,6 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
     ];
-  },
-  webpack: (config, { dev }) => {
-    if (dev) {
-      config.watchOptions = {
-        ...config.watchOptions,
-        ignored: ["**/node_modules/**", "**/.git/**", "**/data/**"],
-      };
-    }
-    return config;
   },
 };
 
