@@ -35,7 +35,7 @@
     "@capgo/capacitor-secure-storage": "9.0.2",
     "@composio/core": "0.34.0",
     "@paper-design/shaders-react": "0.0.84",
-    "agentmail": "0.5.58",
+    "agentmail": "0.5.59",
     "next": "15.5.29",
     "openai": "7.74.0",
     "react": "19.3.1",
