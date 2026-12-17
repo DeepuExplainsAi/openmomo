@@ -83,5 +83,5 @@ fs.writeFileSync(path.join(stage, "package.json"), JSON.stringify(stagedPkg, nul
 
 // 3. Package with electron-builder.
 console.log(`[build-desktop] packaging target: ${targetArg}`);
-run("node", [path.join(root, "node_modules", "electron-builder", "cli.js"), targetArg, "--config", path.join(root, "electron-builder.yml"), "--publish", "never"]);
+run("node", [path.join(root, "node_modules", "electron-builder", "cli.js"), `--${{ win: "win", mac: "mac", linux: "linux" }[targetArg]}`, "--config", path.join(root, "electron-builder.yml"), "--publish", "never"]);
 console.log("[build-desktop] done → dist/");
