@@ -61,6 +61,6 @@
     "electron": "45.8.1",
     "electron-builder": "26.18.0",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   }
 }
