@@ -67,6 +67,8 @@ function startServer() {
       },
     });
 
+    serverProcess.once("exit", (code) => reject(new Error(`Local server exited early (code ${code}). Entry: ${entry}`)));
+
     // Poll the port until the server answers.
     const deadline = Date.now() + 30000;
     const tryConnect = () => {

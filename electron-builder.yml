@@ -13,8 +13,14 @@ directories:
 files:
   - package.json
   - electron/**/*
-  - server/**/*
   - node_modules/**/*
+
+# Next standalone server must live on disk (utilityProcess cannot run from inside asar):
+# lands at <resources>/server/server.js, which electron/main.cjs resolves first.
+extraResources:
+  - from: build/electron-app/server
+    to: server
+    filter: ["**/*"]
 
 asar: true
 asarUnpack:
