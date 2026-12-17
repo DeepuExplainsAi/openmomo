@@ -38,7 +38,7 @@ jobs:
       - run: node scripts/build-desktop.mjs --target ${{ matrix.target }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.target }}
           path: |
@@ -70,7 +70,7 @@ jobs:
       - run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk OpenMuse.apk
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk OpenMuse-release-unsigned.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: "*.apk"
