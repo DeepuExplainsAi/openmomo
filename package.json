@@ -5,7 +5,7 @@
   "description": "OpenMuse \u2014 proprietary local-first personal companion OS: zero-cloud-dependency Desktop (Electron) + Android (Capacitor) application with unified providers, offline voice, local shell, MCP tools, and SQLite low-storage engine.",
   "engines": {
     "node": ">=22.22.3",
-    "pnpm": ">=9"
+    "pnpm": ">=12"
   },
   "main": "electron/main.cjs",
   "scripts": {
@@ -33,11 +33,11 @@
     "@capacitor/haptics": "9.0.0",
     "@capacitor/preferences": "9.0.2",
     "@capgo/capacitor-secure-storage": "9.0.2",
-    "@composio/core": "0.34.0",
+    "@composio/core": "0.35.0",
     "@paper-design/shaders-react": "0.0.84",
-    "agentmail": "0.5.58",
-    "next": "15.5.29",
-    "openai": "7.74.0",
+    "agentmail": "0.5.60",
+    "next": "16.5.2",
+    "openai": "7.76.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -46,21 +46,16 @@
     "sharp": "0.35.6",
     "sherpa-onnx-node": "2.0.4"
   },
-  "pnpm": {
-    "overrides": {
-      "postcss": "8.5.35"
-    }
-  },
   "devDependencies": {
     "@capacitor/android": "9.2.0",
     "@capacitor/cli": "9.2.0",
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "22.20.8",
-    "@types/react": "19.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "electron": "45.8.1",
     "electron-builder": "26.18.0",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   }
 }
