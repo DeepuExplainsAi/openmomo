@@ -1,0 +1,23 @@
+{
+  "$comment": "Pinned native runtime + voice-engine manifest (spec §6.3 / §6.6). Every artifact is verified by SHA-256 at install or build time; builds FAIL if a pinned artifact cannot be verified.",
+  "lockfileVersion": 1,
+  "voiceEngine": {
+    "name": "sherpa-onnx",
+    "version": "2.0.4",
+    "nodePackage": "sherpa-onnx-node@2.0.4",
+    "androidArtifact": {
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-android.tar.bz2",
+      "sha256": "f173fd0253aba5a2258816a72dc2789e34f9a7ac27d29994e347adb9bdfe7305"
+    },
+    "onnxRuntime": "onnxruntime-node@1.31.1"
+  },
+  "runtimeNetworkPolicy": {
+    "default": "never",
+    "note": "Spec §6.6 — runtime processes and native engines are network-inactive by default; only explicit local CLI runners may bind, and only to loopback."
+  },
+  "engines": {
+    "node": ">=22.22.3",
+    "java": ">=17",
+    "androidGradlePlugin": ">=8.7"
+  }
+}

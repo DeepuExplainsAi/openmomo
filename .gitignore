@@ -1,0 +1,47 @@
+node_modules
+.next
+out
+dist
+build
+release
+
+# Environment & secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local runtime state, personal companion memories, and generated audio
+data/openmuse-state.json
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/blobs/
+data/logs/
+data/runtimes/
+data/voices/
+data/tmp/
+data/workspace/*.md
+data/podcasts/*.mp3
+data/podcasts/*.wav
+data/workspace/Agents/
+data/workspace/Shared/
+
+# Logs, pidfiles & build artifacts
+*.log
+*.pid
+.openmuse-server.pid
+.openmuse-server.log
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Android native build outputs (the android/ project itself IS committed)
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/.cxx/
+*.apk
+*.aab

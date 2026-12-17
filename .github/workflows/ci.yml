@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Security, storage & engine unit tests
+        run: pnpm test
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Production build (Next.js server build)
+        run: pnpm build
+
+      - name: End-to-end API tests (production server)
+        run: pnpm test:e2e
+
+      - name: Static export build (Android/Capacitor input)
+        run: pnpm build:export
+
+      - name: Dependency audit
+        run: pnpm audit --audit-level=moderate

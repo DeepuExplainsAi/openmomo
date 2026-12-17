@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   OpenMuse — Exact Design Tokens Exported from Paper (01M9VYQDTZF6GHB2T00B19EM1X)
+   ============================================================================ */
+:root {
+  /* Surface & Background Colors */
+  --color-bg-canvas: #181819;
+  --color-bg-ai-bubble: #1F1F20;
+  --color-bg-active-nav: #262627;
+  --color-bg-surface: #28292B;
+  --color-bg-input: #323232;
+  --color-bg-prompt-card: #343638;
+  --color-bg-elevated-btn: #424345;
+  --color-bg-elevated-btn-alt: #4D4E50;
+  --color-bg-void: #000000;
+
+  /* Borders & Dividers */
+  --color-border-subtle: #2B2B2D;
+  --color-border-strong: #343436;
+  --color-border-checkbox: #6E7176;
+
+  /* Typography Ink */
+  --color-text-primary: #FFFFFF;
+  --color-text-body: #E8E8EA;
+  --color-text-secondary: #93969B;
+  --color-text-muted: #6E7176;
+
+  /* Brand & Semantic Accents */
+  --color-accent-chat: #3172E0;
+  --color-accent-primary: #4591F7;
+  --color-status-connected: #50AE3D;
+  --color-status-danger: #C9363E;
+  --color-soul-crimson: #AA303A;
+  --color-soul-deep: #5D141C;
+  --color-memory-cobalt: #30379F;
+  --color-memory-ice: #78B2D4;
+
+  /* Typography */
+  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Containers */
+  --container-rail: 60px;
+  --container-sidebar: 216px;
+  --container-inspector: 364px;
+  --container-content: 660px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}

@@ -1,0 +1,99 @@
+# Manual build buttons (spec §7 Phase 7) — Windows (installer, portable, zip) · macOS (dmg, zip) · Linux (AppImage, deb, rpm, tar.gz).
+# Run from the Actions tab → "Build Desktop (manual)" → Run workflow → pick a platform.
+name: Build Desktop (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Which desktop build to produce"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - windows
+          - macos
+          - linux
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Verify (typecheck + unit tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            target: win
+            artifact: |
+              dist/*.exe
+              dist/*.zip
+          - name: macos
+            os: macos-latest
+            target: mac
+            artifact: |
+              dist/*.dmg
+              dist/*.zip
+          - name: linux
+            os: ubuntu-latest
+            target: linux
+            artifact: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/*.rpm
+              dist/*.tar.gz
+    if: ${{ inputs.platform == 'all' || inputs.platform == matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install rpm tooling
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      - name: Build + package desktop app
+        run: node scripts/build-desktop.mjs --target ${{ matrix.target }}
+        env:
+          # No code signing configured — CI produces ready-to-run unsigned builds.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Upload ${{ matrix.name }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openmuse-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 30

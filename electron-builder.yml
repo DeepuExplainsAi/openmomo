@@ -1,0 +1,79 @@
+# electron-builder configuration (spec §3.1 — Windows .exe / macOS .dmg / Linux AppImage).
+# The staged app directory (scripts/build-desktop.mjs) contains:
+#   package.json (prod deps) · node_modules/ (pnpm deploy) · server/ (Next standalone) · electron/
+appId: com.openmuse.app
+productName: OpenMuse
+copyright: Copyright © 2026 OpenMuse
+
+directories:
+  app: build/electron-app
+  output: dist
+  buildResources: electron/build-resources
+
+files:
+  - package.json
+  - electron/**/*
+  - server/**/*
+  - node_modules/**/*
+
+asar: true
+asarUnpack:
+  - "**/*.node"
+  - "node_modules/sherpa-onnx-node/**"
+  - "node_modules/onnxruntime-node/**"
+  - "node_modules/sharp/**"
+
+npmRebuild: true
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+  artifactName: "OpenMuse-${version}-win-${arch}.${ext}"
+  verifyUpdateCodeSignature: false
+
+portable:
+  artifactName: "OpenMuse-Portable-${version}.${ext}"
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  artifactName: "OpenMuse-Setup-${version}.${ext}"
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  category: public.app-category.productivity
+  artifactName: "OpenMuse-${version}-mac-${arch}.${ext}"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+
+dmg:
+  artifactName: "OpenMuse-${version}-${arch}.${ext}"
+  writeUpdateInfo: false
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+    - target: rpm
+      arch: [x64]
+    - target: tar.gz
+      arch: [x64]
+  category: Office
+  artifactName: "OpenMuse-${version}-linux-${arch}.${ext}"
+  synopsis: "Local-first personal companion OS"
+  maintainer: "OpenMuse <openmuse@localhost>"
+
+compression: normal

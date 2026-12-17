@@ -1,0 +1,22 @@
+PROPRIETARY SOFTWARE LICENSE
+
+Copyright (c) 2026 OpenMuse. All rights reserved.
+
+This software and associated documentation files (the "Software") are the
+confidential and proprietary property of OpenMuse. No part of the Software,
+including but not limited to its source code, configuration, build scripts and
+documentation, may be copied, modified, merged, published, distributed,
+sublicensed, sold, or reverse engineered, in whole or in part, except under the
+terms of a separate written agreement with the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Note on third-party components: dependencies listed in package.json and
+vendored Sherpa-ONNX Kotlin API files (android/app/src/main/java/com/k2fsa/)
+remain under their own open-source licenses (Apache-2.0 for sherpa-onnx).

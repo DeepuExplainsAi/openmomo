@@ -1,0 +1,66 @@
+{
+  "name": "openmuse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenMuse \u2014 proprietary local-first personal companion OS: zero-cloud-dependency Desktop (Electron) + Android (Capacitor) application with unified providers, offline voice, local shell, MCP tools, and SQLite low-storage engine.",
+  "engines": {
+    "node": ">=22.22.3",
+    "pnpm": ">=9"
+  },
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "next build",
+    "build:export": "node scripts/build-export.mjs",
+    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --no-warnings=ExperimentalWarning --import ./tests/ts-hook-register.mjs --test tests/unit/*.test.mjs",
+    "test:e2e": "node --no-warnings=ExperimentalWarning --import ./tests/ts-hook-register.mjs --test tests/e2e/*.test.mjs",
+    "electron:dev": "electron electron/main.cjs",
+    "dist:win": "node scripts/build-desktop.mjs --target win",
+    "dist:mac": "node scripts/build-desktop.mjs --target mac",
+    "dist:linux": "node scripts/build-desktop.mjs --target linux",
+    "dist:android": "node scripts/build-android.mjs",
+    "cap:sync": "npx cap sync android",
+    "build:desktop": "node scripts/build-desktop.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "9.0.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/preferences": "9.0.2",
+    "@capgo/capacitor-secure-storage": "9.0.2",
+    "@composio/core": "0.34.0",
+    "@paper-design/shaders-react": "0.0.84",
+    "agentmail": "0.5.58",
+    "next": "15.5.29",
+    "openai": "7.74.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "1.31.1",
+    "sharp": "0.35.6",
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.35"
+    }
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

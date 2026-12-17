@@ -1,0 +1,60 @@
+/*
+ * Sherpa-ONNX voice engine provisioning (spec §6.3 / §6.6).
+ *
+ * Downloads the PINNED native runtime artifact and verifies its SHA-256
+ * before installing the JNI libraries into the app. If the pinned artifact
+ * cannot be verified, the build FAILS — supply-chain safety per spec §6.6.
+ *
+ * Artifact: sherpa-onnx-v2.0.4-android.tar.bz2 (k2-fsa/sherpa-onnx releases)
+ * SHA-256:  f173fd0253aba5a2258816a72dc2789e34f9a7ac27d29994e347adb9bdfe7305
+ */
+import java.security.MessageDigest
+
+def sherpaVersion = "2.0.4"
+def sherpaUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${sherpaVersion}/sherpa-onnx-v${sherpaVersion}-android.tar.bz2"
+def sherpaSha256 = "f173fd0253aba5a2258816a72dc2789e34f9a7ac27d29994e347adb9bdfe7305"
+
+def cacheDir = new File(rootProject.projectDir, "../node_modules/.cache/openmuse-voice-engine")
+def archive = new File(cacheDir, "sherpa-onnx-v${sherpaVersion}-android.tar.bz2")
+def jniOut = new File(project.projectDir, "src/main/jniLibs")
+
+tasks.register("provisionVoiceEngine") {
+    description = "Download + SHA-256-verify the pinned Sherpa-ONNX Android native runtime."
+    doLast {
+        cacheDir.mkdirs()
+        if (!archive.exists()) {
+            println("[openmuse] downloading ${sherpaUrl}")
+            new URL(sherpaUrl).withInputStream { input ->
+                archive.withOutputStream { it << input }
+            }
+        }
+        def digest = MessageDigest.getInstance("SHA-256")
+        archive.withInputStream { input ->
+            byte[] buf = new byte[65536]
+            int read
+            while ((read = input.read(buf)) > 0) digest.update(buf, 0, read)
+        }
+        def actual = digest.digest().collect { String.format("%02x", it) }.join("")
+        if (actual != sherpaSha256) {
+            throw new GradleException(
+                "[openmuse] VERIFICATION FAILED for ${archive.name}: expected SHA-256 ${sherpaSha256}, got ${actual}. " +
+                "Refusing to install an unverified native artifact (spec §6.6)."
+            )
+        }
+        println("[openmuse] voice engine verified (${actual.take(12)}…)")
+        if (!new File(jniOut, "arm64-v8a/libsherpa-onnx-jni.so").exists()) {
+            jniOut.mkdirs()
+            project.copy {
+                from tarTree(archive)
+                into jniOut
+                include "jniLibs/**"
+                // flatten jniLibs/ prefix into jniLibs output dir
+                eachFile { fcd -> fcd.path = fcd.path.replaceFirst("^jniLibs/", "") }
+                includeEmptyDirs = false
+            }
+            println("[openmuse] JNI libraries installed into ${jniOut}")
+        }
+    }
+}
+
+preBuild.dependsOn("provisionVoiceEngine")
