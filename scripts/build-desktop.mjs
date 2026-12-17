@@ -70,7 +70,12 @@ fs.copyFileSync(path.join(root, "package.json"), path.join(deployDir, "package.j
 if (fs.existsSync(path.join(root, "pnpm-lock.yaml"))) {
   fs.copyFileSync(path.join(root, "pnpm-lock.yaml"), path.join(deployDir, "pnpm-lock.yaml"));
 }
-run(pnpm, ["install", "--prod", "--config.node-linker=copy"], { cwd: deployDir });
+// pnpm 12 reads settings from pnpm-workspace.yaml (no --config.* flags).
+fs.writeFileSync(
+  path.join(deployDir, "pnpm-workspace.yaml"),
+  fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8") + "nodeLinker: copy\n",
+);
+run(pnpm, ["install", "--prod"], { cwd: deployDir });
 fs.cpSync(path.join(deployDir, "node_modules"), path.join(stage, "node_modules"), {
   recursive: true,
   dereference: true,
