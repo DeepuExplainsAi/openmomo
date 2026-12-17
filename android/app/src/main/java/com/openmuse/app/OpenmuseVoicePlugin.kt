@@ -93,7 +93,7 @@ class OpenmuseVoicePlugin : Plugin() {
                 ),
             )
             val stream = recognizer.createStream()
-            stream.acceptWaveform(samples, 16000)
+            stream.acceptWaveform(samples.samples, samples.sampleRate)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
             stream.release()
