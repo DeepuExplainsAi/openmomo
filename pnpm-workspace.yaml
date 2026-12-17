@@ -3,3 +3,9 @@ minimumReleaseAgeExclude:
   - electron@45.8.1
 overrides:
   postcss: 8.5.35
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  onnxruntime-node: true
+  sharp: true
+  sherpa-onnx-node: true
