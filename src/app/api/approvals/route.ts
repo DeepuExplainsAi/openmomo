@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/approvals — inline Approval Card decisions (spec §2).
  * Decisions: deny | allow_once | always_allow — stored in local SQLite

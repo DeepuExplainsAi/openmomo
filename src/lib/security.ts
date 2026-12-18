@@ -58,7 +58,7 @@ function isBlockedIpv4(ip: string): boolean {
 }
 
 /**
- * Validates outbound HTTP(S) URLs for custom LLM / OpenClaw gateways to prevent SSRF
+ * Validates outbound HTTP(S) URLs for custom LLM / OpenMomo gateways to prevent SSRF
  * and credential leakage to cloud metadata or non-HTTPS endpoints.
  */
 export function validateExternalUrl(
@@ -91,7 +91,7 @@ export function validateExternalUrl(
   if (parsed.protocol === "https:") {
     // allowed unless host is blocked below
   } else if (parsed.protocol === "http:" && options?.allowLoopbackHttp && loopback) {
-    // local loopback HTTP allowed (e.g. local OpenClaw / Ollama / vLLM)
+    // local loopback HTTP allowed (e.g. local OpenMomo / Ollama / vLLM)
   } else {
     throw new Error(
       options?.allowLoopbackHttp

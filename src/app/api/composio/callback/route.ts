@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/composio/callback — local OAuth landing page (spec §2).
  * Desktop: http://127.0.0.1:<port>/api/composio/callback

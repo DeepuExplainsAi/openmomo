@@ -207,7 +207,7 @@ export interface CompanionProfile {
   cohostVoiceId: string;
 }
 
-export interface OpenClawWorkspaceFiles {
+export interface OpenMomoWorkspaceFiles {
   soul: string;
   soulUpdatedAt: string;
   memory: string;
@@ -304,7 +304,7 @@ export interface RuntimeSettings {
   llmProvider: LlmProvider;
   llmModel: string;
   customBaseUrl: string;
-  openclawGatewayUrl: string;
+  openmomoGatewayUrl: string;
   composioEntityId: string;
   composioAlwaysAllow: string[];
   agentMailInboxId: string;

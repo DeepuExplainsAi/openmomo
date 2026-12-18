@@ -11,7 +11,7 @@ OpenMomo is designed for **local single-user use on `127.0.0.1:3000` by default*
 
 ## Do Not Deploy Publicly Without Hardening
 
-OpenMomo does **not** yet include multi-user authentication, per-user tenant isolation, rate limiting, or an audit-grade sandbox. Do not expose an instance to the public internet without placing it behind an authenticated reverse proxy, setting a strong `OPENMOMO_API_TOKEN` and `OPENMUSE_ALLOWED_HOSTS`, and reviewing all connected Composio/Orgo permissions.
+OpenMomo does **not** yet include multi-user authentication, per-user tenant isolation, rate limiting, or an audit-grade sandbox. Do not expose an instance to the public internet without placing it behind an authenticated reverse proxy, setting a strong `OPENMOMO_API_TOKEN` and `OPENMOMO_ALLOWED_HOSTS`, and reviewing all connected Composio/Orgo permissions.
 
 ## Reporting a Vulnerability
 

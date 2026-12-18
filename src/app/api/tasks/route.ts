@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { NextResponse } from "next/server";
 import { loadState, readWorkspaceFiles, saveState } from "@/lib/store";
 import { createChatClient, resolveChatConfig } from "@/core/providers/provider-manager";
@@ -62,14 +64,14 @@ export async function POST(req: Request) {
         summary = (res.choices[0]?.message?.content || summary).slice(0, 180);
       } else {
         summary = task
-          ? `Ran "${task.title}" locally against OpenClaw workspace (connect Meta Spark 1.3 key for live AI evaluation).`
+          ? `Ran "${task.title}" locally against OpenMomo workspace (connect Meta Spark 1.3 key for live AI evaluation).`
           : `Evaluated HEARTBEAT.md (${state.goals.filter((g) => !g.completed).length} open goals, ${state.pendingApprovals.filter((a) => a.status === "pending").length} pending approval).`;
       }
 
       if (task) task.lastRunAt = "Just now";
       state.activityLog.unshift({
         id: `al-${Date.now()}`,
-        title: task ? task.title : "OpenClaw HEARTBEAT.md tick",
+        title: task ? task.title : "OpenMomo HEARTBEAT.md tick",
         summary,
         timeLabel: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase(),
         status: "completed",

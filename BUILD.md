@@ -71,7 +71,7 @@ structured "desktop only" results instead of crashing (see
 ## App data
 
 All runtime state lives under one directory (default `~/.app-data`, override
-with `OPENMOMO_DATA_DIR`; the legacy `OPENMUSE_DATA_DIR` is still honoured):
+with `OPENMOMO_DATA_DIR`; the legacy `OPENMOMO_DATA_DIR` is still honoured):
 
 ```
 openmomo.db  vault.key  workspace/ (SOUL.md MEMORY.md HEARTBEAT.md …)

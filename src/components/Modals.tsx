@@ -13,7 +13,7 @@ const OFFLINE_VOICE_PRESETS = [
 import { CloseIcon } from "./icons";
 
 /* ==========================================================================
-   1. OpenClaw Workspace Editor Modal (SOUL.md / MEMORY.md / HEARTBEAT.md)
+   1. OpenMomo Workspace Editor Modal (SOUL.md / MEMORY.md / HEARTBEAT.md)
    ========================================================================== */
 export function WorkspaceEditorModal({
   kind,
@@ -108,7 +108,7 @@ export function WorkspaceEditorModal({
             {isSoul
               ? "Edits to SOUL.md directly shape your companion's voice, autonomy boundaries, and proactive initiative across Chat, Ideas, Feed, and Voice Calls. Stored locally in your private workspace on this device."
               : isMemory
-                ? "MEMORY.md stores durable facts, projects, and preferences injected into OpenClaw on every session. Edit freely or let your companion append facts automatically."
+                ? "MEMORY.md stores durable facts, projects, and preferences injected into OpenMomo on every session. Edit freely or let your companion append facts automatically."
                 : "HEARTBEAT.md drives the proactive autonomous loop on every scheduled tick — fully local, no cloud VM."}
           </div>
 
@@ -124,7 +124,7 @@ export function WorkspaceEditorModal({
               className="text-[11px] text-[#6E7176]"
               style={{ fontFamily: "var(--font-mono)" }}
             >
-              ~/.openclaw/workspace/{kind.toUpperCase()}.md
+              ~/.openmomo/workspace/{kind.toUpperCase()}.md
             </span>
             <div className="flex gap-2.5">
               <button
@@ -178,7 +178,7 @@ export function IdeaActionModal({
             className="text-[11px] tracking-[0.06em] text-[#4591F7]"
             style={{ fontFamily: "var(--font-mono)" }}
           >
-            PROACTIVE IDEA · OPENCLAW ACTION PLAN
+            PROACTIVE IDEA · OPENMOMO ACTION PLAN
           </span>
           <button type="button" onClick={onClose} className="text-[#93969B] hover:text-white cursor-pointer">
             <CloseIcon size={18} />
@@ -433,7 +433,7 @@ export function CreateSpaceModal({
         <div className="flex items-center justify-between rounded-[14px] bg-[#28292B] p-3.5">
           <div className="flex flex-col">
             <span className="text-[13.5px] font-medium text-white">Pin to left icon rail</span>
-            <span className="text-[12px] text-[#93969B]">Auto-refresh daily via OpenClaw</span>
+            <span className="text-[12px] text-[#93969B]">Auto-refresh daily via OpenMomo</span>
           </div>
           <button
             type="button"

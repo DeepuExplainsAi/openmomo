@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { NextResponse } from "next/server";
 import { loadState, readWorkspaceFiles, saveState } from "@/lib/store";
 import { generateStructuredJson } from "@/core/chat/structured";
@@ -57,12 +59,12 @@ export async function POST(req: Request) {
         const fallbackItem: FeedItem = {
           id: `f-${Date.now()}`,
           icon: "/assets/design/icon-3d-sync.svg",
-          title: "Meta Muse Spark 1.3 opens 1M-context agent routing via Vercel AI Gateway",
+          title: "OpenMomo Native 1.3 opens 1M-context agent routing via Vercel AI Gateway",
           timeAgo: "Just now",
-          linkLabel: "meta/muse-spark-1.3",
+          linkLabel: "openmomo-native-1.3",
           linkUrl: "https://vercel.com/ai-gateway",
           bodyAfterLink:
-            " brings long-context reasoning and native multimodal tool calls to OpenClaw harnesses. Configure your key in Settings to generate live web-aware digests.",
+            " brings long-context reasoning and native multimodal tool calls to OpenMomo harnesses. Configure your key in Settings to generate live web-aware digests.",
           liked: false,
         };
         state.feedItems = [fallbackItem, ...state.feedItems].slice(0, 12);

@@ -10,7 +10,7 @@ import type {
   IntegrationStatus,
   LibrarySection,
   NavView,
-  OpenClawWorkspaceFiles,
+  OpenMomoWorkspaceFiles,
   OpenMomoState,
   PendingApproval,
   RuntimeSettings,
@@ -38,7 +38,7 @@ import {
 
 interface OpenMomoAppProps {
   initialState: OpenMomoState;
-  initialWorkspace: OpenClawWorkspaceFiles;
+  initialWorkspace: OpenMomoWorkspaceFiles;
   initialIntegrations: IntegrationStatus;
 }
 
@@ -48,7 +48,7 @@ export function OpenMomoApp({
   initialIntegrations,
 }: OpenMomoAppProps) {
   const [state, setState] = useState<OpenMomoState>(initialState);
-  const [workspace, setWorkspace] = useState<OpenClawWorkspaceFiles>(initialWorkspace);
+  const [workspace, setWorkspace] = useState<OpenMomoWorkspaceFiles>(initialWorkspace);
   const [integrations, setIntegrations] = useState<IntegrationStatus>(initialIntegrations);
 
   // Navigation & shell UI state

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/files — Local workspace file tool (spec §4.3, §5).
  * Workspace layout: Agents/<id>/ + Shared/. Android: strict toggle-gated.

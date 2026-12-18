@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/janitor — Storage janitor controls (spec §5.2).
  *   GET  → current storage usage vs. soft (200 MB) / hard (300 MB) budget

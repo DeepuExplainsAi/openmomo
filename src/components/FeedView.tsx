@@ -85,7 +85,7 @@ export function FeedView({
               <span className="text-[15px] font-semibold text-white">Your Feed is empty</span>
               <span className="max-w-[400px] text-[13px] leading-[19px] text-[#93969B]">
                 Edit your Feed prompt above and click Generate to curate fresh stories with Meta
-                Muse Spark 1.3.
+                OpenMomo Native 1.3.
               </span>
             </div>
           ) : (

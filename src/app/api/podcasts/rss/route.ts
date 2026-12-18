@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { NextResponse } from "next/server";
 import { loadState } from "@/lib/store";
 import { extractHostname, getAllowedHosts } from "@/lib/security";

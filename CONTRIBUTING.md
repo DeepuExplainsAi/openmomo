@@ -8,8 +8,8 @@ OpenMomo is an early-stage, UI-first open-source prototype. **The UI shell and c
    - Replace the single-file JSON store (`src/lib/store.ts` -> `data/openmomo-state.json`) with SQLite, Postgres, or a proper event-sourced store with locking and migrations.
 2. **Real-Time Streaming Chat & Tool Loops**
    - Convert `POST /api/chat` from single-shot request/response into SSE/WebSocket streaming with multi-step tool loops, cancellation, and resilient error recovery.
-3. **Production OpenClaw + Orgo Orchestration**
-   - Expose or tunnel the OpenClaw Gateway (`:18789`) safely from the Orgo VM, implement real cron/heartbeat scheduling (currently manual tick via `/api/tasks`), and add live terminal/desktop streaming.
+3. **Production OpenMomo + Orgo Orchestration**
+   - Expose or tunnel the OpenMomo Gateway (`:18789`) safely from the Orgo VM, implement real cron/heartbeat scheduling (currently manual tick via `/api/tasks`), and add live terminal/desktop streaming.
 4. **End-to-End Composio & AgentMail Flows**
    - Add real OAuth callback handling, inbound AgentMail webhooks/polling, and fine-grained per-action (rather than per-toolkit) approval policies.
 5. **Voice Call & Podcast Polish**

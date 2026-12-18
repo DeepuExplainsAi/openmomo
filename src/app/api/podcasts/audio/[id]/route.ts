@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";

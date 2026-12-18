@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/mcp — MCP server manager (spec §2, §4.1).
  *   GET  → server statuses + tools of running servers

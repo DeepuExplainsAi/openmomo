@@ -2,7 +2,7 @@
 
 This document records the provenance of all visual assets shipped in this repository.
 
-> **Disclaimer:** OpenMomo is an independent, unofficial open-source UI exploration inspired by Meta Muse. It is **not** affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. All product names, logos, and brands mentioned as optional integration or model targets are property of their respective owners.
+> **Disclaimer:** OpenMomo is an independent, unofficial open-source UI exploration inspired by OpenMomo. It is **not** affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. All product names, logos, and brands mentioned as optional integration or model targets are property of their respective owners.
 
 ---
 
@@ -21,9 +21,9 @@ This document records the provenance of all visual assets shipped in this reposi
 
 ## 2. Excluded Screenshot-Derived & Brand Assets
 
-During early local UI exploration, raster crops from Meta Muse screenshots and inline SVG approximations of third-party logos were used locally. **None of those files or brand-approximating marks are included in this public release:**
+During early local UI exploration, raster crops from OpenMomo screenshots and inline SVG approximations of third-party logos were used locally. **None of those files or brand-approximating marks are included in this public release:**
 
-- All 16 Meta Muse screenshot raster crops (`nimbus-*.jpg`, `podcast-cover-*.jpg`, `icon-3d-*.png`, `icon-space-*.png`) were excluded and replaced with the 16 original SVGs in `public/assets/design/`.
+- All 16 Meta OpenMomo screenshot raster crops (`nimbus-*.jpg`, `podcast-cover-*.jpg`, `icon-3d-*.png`, `icon-space-*.png`) were excluded and replaced with the 16 original SVGs in `public/assets/design/`.
 - Third-party brand-approximating SVG badges (`WhatsAppIcon`, Notion `"N"` cube, Google Drive colored triangle, `SpotifyBadge`, `ApplePodcastsBadge`) and the snowman character badge (`SnowmanBadge`) were replaced with neutral original semantic icons in `src/components/icons.tsx`.
 - Plain-text integration and model labels (e.g., `Notion`, `Google Drive`, `Slack`, `WhatsApp`, `Gmail`, `GitHub`, `YouTube`, `meta/muse-spark-1.3`) remain solely as factual nominative references for optional connectors and model gateways.
 

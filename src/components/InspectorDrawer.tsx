@@ -7,7 +7,7 @@ import type {
   CompanionProfile,
   EmailMessage,
   InspectorTab,
-  OpenClawWorkspaceFiles,
+  OpenMomoWorkspaceFiles,
   ScheduledTask,
 } from "@/lib/types";
 import {
@@ -34,7 +34,7 @@ import { SoulMemoryCard } from "./SoulMemoryCard";
 interface InspectorDrawerProps {
   companion: CompanionProfile;
   activeTab: InspectorTab;
-  workspace: OpenClawWorkspaceFiles;
+  workspace: OpenMomoWorkspaceFiles;
   scheduledTasks: ScheduledTask[];
   activityLog: ActivityLogItem[];
   approvalsHistory: ApprovalHistoryItem[];
@@ -320,7 +320,7 @@ export function InspectorDrawer({
                   onClick={() => onRunTask(undefined)}
                   className="mt-1 flex h-[36px] w-full items-center justify-center rounded-full border border-[#343436] bg-[#28292B] text-[12.5px] font-medium text-[#E8E8EA] hover:bg-[#343638] cursor-pointer"
                 >
-                  Trigger OpenClaw HEARTBEAT.md tick now
+                  Trigger OpenMomo HEARTBEAT.md tick now
                 </button>
               </div>
             )}
@@ -430,7 +430,7 @@ export function InspectorDrawer({
               />
             </div>
 
-            {/* OpenClaw HEARTBEAT.md direct access card */}
+            {/* OpenMomo HEARTBEAT.md direct access card */}
             <button
               type="button"
               onClick={() => onOpenEditor("heartbeat")}
@@ -439,7 +439,7 @@ export function InspectorDrawer({
               <div className="flex flex-col gap-0.5">
                 <span className="text-[13px] font-semibold text-white">HEARTBEAT.md</span>
                 <span className="text-[11.5px] text-[#93969B]">
-                  OpenClaw autonomous tick · Updated {workspace.heartbeatUpdatedAt}
+                  OpenMomo autonomous tick · Updated {workspace.heartbeatUpdatedAt}
                 </span>
               </div>
               <span className="rounded-full bg-[#28292B] px-2.5 py-1 text-[11px] font-medium text-[#50AE3D]">

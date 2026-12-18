@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/voice/tts — offline ONNX text-to-speech (spec §4.2).
  * Replaces the paid ElevenLabs API: synthesizes WAV locally via the

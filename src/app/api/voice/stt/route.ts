@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/voice/stt — offline speech-to-text (spec §4.2).
  * Replaces ElevenLabs Scribe: transcribes recorded audio locally via

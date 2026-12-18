@@ -152,8 +152,8 @@ let defaultDb: LocalDatabase | null = null;
  * so the storage janitor can enforce the 200–300 MB budget on ONE directory.
  */
 export function getAppDataDir(): string {
-  // Legacy OPENMUSE_DATA_DIR still honoured so existing setups keep working.
-  const override = process.env.OPENMOMO_DATA_DIR?.trim() || process.env.OPENMUSE_DATA_DIR?.trim();
+  // Legacy OPENMOMO_DATA_DIR still honoured so existing setups keep working.
+  const override = process.env.OPENMOMO_DATA_DIR?.trim() || process.env.OPENMOMO_DATA_DIR?.trim();
   const root = override || `${process.env.HOME || process.env.USERPROFILE || "."}/.app-data`;
   fs.mkdirSync(root, { recursive: true });
   return root;

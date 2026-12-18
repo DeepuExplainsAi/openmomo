@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/voice/packs — Downloadable Local ONNX Voice Manager (spec §4.2).
  *   GET  → pack catalog + install statuses (+ engine binary status)

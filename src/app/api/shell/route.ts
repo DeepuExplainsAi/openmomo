@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/shell — Permission-gated Local Workspace Shell (spec §4.3).
  * Desktop: always available (workspace-scoped). Android: strict toggle-gated

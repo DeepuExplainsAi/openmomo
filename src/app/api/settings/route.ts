@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/settings — companion profile + runtime settings + encrypted vault
  * secrets (spec §3.2: secrets go into the AES-256-GCM vault / Android Keystore,
@@ -18,7 +20,7 @@ export async function GET() {
     secrets: {
       COMPOSIO_API_KEY: hasSecret("composio") || Boolean(process.env.COMPOSIO_API_KEY),
       AGENTMAIL_API_KEY: hasSecret("agentmail") || Boolean(process.env.AGENTMAIL_API_KEY),
-      OPENCLAW_GATEWAY_TOKEN: hasSecret("openclaw") || Boolean(process.env.OPENCLAW_GATEWAY_TOKEN),
+      OPENMOMO_GATEWAY_TOKEN: hasSecret("openmomo") || Boolean(process.env.OPENMOMO_GATEWAY_TOKEN),
     },
   });
 }
@@ -56,9 +58,9 @@ export async function POST(req: Request) {
           ? validateExternalUrl(s.customBaseUrl, { allowLoopbackHttp: true, fieldName: "Custom LLM Base URL" })
           : "";
       }
-      if (typeof s.openclawGatewayUrl === "string") {
-        settings.openclawGatewayUrl = s.openclawGatewayUrl.trim()
-          ? validateExternalUrl(s.openclawGatewayUrl, { allowLoopbackHttp: true, fieldName: "OpenClaw Gateway URL" })
+      if (typeof s.openmomoGatewayUrl === "string") {
+        settings.openmomoGatewayUrl = s.openmomoGatewayUrl.trim()
+          ? validateExternalUrl(s.openmomoGatewayUrl, { allowLoopbackHttp: true, fieldName: "OpenMomo Gateway URL" })
           : "";
       }
       if (typeof s.composioEntityId === "string" && s.composioEntityId.trim()) {
@@ -91,7 +93,7 @@ export async function POST(req: Request) {
       const VAULT_MAP: Record<string, string> = {
         COMPOSIO_API_KEY: "composio",
         AGENTMAIL_API_KEY: "agentmail",
-        OPENCLAW_GATEWAY_TOKEN: "openclaw",
+        OPENMOMO_GATEWAY_TOKEN: "openmomo",
       };
       for (const [k, v] of Object.entries(body.secrets)) {
         const ref = VAULT_MAP[k];

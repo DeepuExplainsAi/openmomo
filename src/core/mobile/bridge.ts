@@ -42,7 +42,7 @@ const STATE_KEY = "openmomo.mobile.state.v1";
 
 function defaultMobileState(): MobileState {
   return {
-    companion: { name: "Muse", tagline: "Local-first companion" },
+    companion: { name: "Momo", tagline: "Local-first companion" },
     settings: {
       llmProvider: "",
       llmModel: "",
@@ -56,7 +56,7 @@ function defaultMobileState(): MobileState {
     pendingApprovals: [],
     approvalsHistory: [],
     workspace: {
-      soul: "# SOUL\nI am Muse, a local-first companion running entirely on this device.",
+      soul: "# SOUL\nI am Momo, a local-first companion running entirely on this device.",
       memory: "# MEMORY\n",
       heartbeat: "# HEARTBEAT\nRunning locally. No cloud required.",
     },
@@ -177,7 +177,7 @@ async function runMobileChat(threadId: string, content: string, emit: Emit): Pro
         messages: [
           {
             role: "system",
-            content: `You are ${String(state.companion.name || "Muse")}, a local-first personal companion. SOUL:\n${state.workspace.soul}\nMEMORY:\n${state.workspace.memory}`,
+            content: `You are ${String(state.companion.name || "Momo")}, a local-first personal companion. SOUL:\n${state.workspace.soul}\nMEMORY:\n${state.workspace.memory}`,
           },
           ...history,
           { role: "user", content },

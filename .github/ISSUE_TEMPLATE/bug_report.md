@@ -11,7 +11,7 @@ Briefly describe what happened and what you expected.
 ### Area
 - [ ] UI / Layout / Shaders
 - [ ] Chat / Model Gateway (`/api/chat`)
-- [ ] OpenClaw / Orgo VM (`/api/orgo`, `/api/workspace`)
+- [ ] OpenMomo / Orgo VM (`/api/orgo`, `/api/workspace`)
 - [ ] Composio Connectors / Approvals (`/api/composio`, `/api/approvals`)
 - [ ] AgentMail Inbox (`/api/agentmail`)
 - [ ] ElevenLabs Voice / Podcasts (`/api/voice/*`, `/api/podcasts/*`)

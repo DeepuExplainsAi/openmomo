@@ -73,7 +73,7 @@ function sectionSet(db: LocalDatabase, name: string, value: unknown): void {
 export function createInitialState(): OpenMomoState {
   return {
     companion: {
-      name: "Muse",
+      name: "Momo",
       vibe: "Calm and steady",
       emoji: "✦",
       avatarUrl: "/momo-avatar.png",
@@ -86,7 +86,7 @@ export function createInitialState(): OpenMomoState {
       llmProvider: "",
       llmModel: "",
       customBaseUrl: "",
-      openclawGatewayUrl: process.env.OPENCLAW_GATEWAY_URL || "",
+      openmomoGatewayUrl: process.env.OPENMOMO_GATEWAY_URL || "",
       composioEntityId: process.env.COMPOSIO_ENTITY_ID || "openmomo-user",
       composioAlwaysAllow: [],
       agentMailInboxId: process.env.AGENTMAIL_INBOX_ID || "",
@@ -108,11 +108,11 @@ export function createInitialState(): OpenMomoState {
         messages: [],
       },
       {
-        id: "ch-whatsapp",
-        title: "WhatsApp",
+        id: "ch-momo",
+        title: "Momo",
         kind: "channel",
-        channelType: "whatsapp",
-        channelMeta: "Connect WhatsApp via Composio in Settings",
+        channelType: "momo",
+        channelMeta: "Connect Momo via Composio in Settings",
         sharedMemory: true,
         updatedAt: "Not connected",
         messages: [],
@@ -666,7 +666,7 @@ export function getWorkspaceDir(): string {
   return dir;
 }
 
-export function readWorkspaceFiles(): OpenClawWorkspaceFilesLike {
+export function readWorkspaceFiles(): OpenMomoWorkspaceFilesLike {
   const today = formatShortDate(new Date());
   const readOne = (filename: string, fallback: string) => {
     const p = path.join(getWorkspaceDir(), filename);
@@ -694,7 +694,7 @@ export function readWorkspaceFiles(): OpenClawWorkspaceFilesLike {
   };
 }
 
-interface OpenClawWorkspaceFilesLike {
+interface OpenMomoWorkspaceFilesLike {
   soul: string;
   soulUpdatedAt: string;
   memory: string;
@@ -703,13 +703,13 @@ interface OpenClawWorkspaceFilesLike {
   heartbeatUpdatedAt: string;
 }
 
-export function writeWorkspaceFile(kind: "soul" | "memory" | "heartbeat", content: string): OpenClawWorkspaceFilesLike {
+export function writeWorkspaceFile(kind: "soul" | "memory" | "heartbeat", content: string): OpenMomoWorkspaceFilesLike {
   const filename = kind === "soul" ? "SOUL.md" : kind === "memory" ? "MEMORY.md" : "HEARTBEAT.md";
   writeFileSecureAtomic(path.join(getWorkspaceDir(), filename), content, 0o600);
   return readWorkspaceFiles();
 }
 
-export function appendMemoryFact(fact: string): OpenClawWorkspaceFilesLike {
+export function appendMemoryFact(fact: string): OpenMomoWorkspaceFilesLike {
   const files = readWorkspaceFiles();
   const trimmed = fact.trim();
   if (!trimmed || files.memory.includes(trimmed)) return files;

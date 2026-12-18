@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/runtimes — Desktop Managed CLI Runtime Manager (spec §3.1).
  *   GET                       → runtime statuses + update-check results

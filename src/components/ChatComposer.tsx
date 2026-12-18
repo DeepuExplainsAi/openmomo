@@ -110,7 +110,7 @@ export function ChatComposer({
             className="flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[13px] text-white hover:bg-[#343638] cursor-pointer"
           >
             <span>Save to MEMORY.md</span>
-            <span className="text-[11px] text-[#93969B]">OpenClaw</span>
+            <span className="text-[11px] text-[#93969B]">OpenMomo</span>
           </button>
           <button
             type="button"

@@ -313,7 +313,7 @@ export function ChatView({
           >
             {isChannel && (
               <div className="mb-2 self-center rounded-full border border-[#2B2B2D] bg-[#1F1F20] px-3.5 py-1.5 text-[12px] text-[#93969B]">
-                Messages sent from your phone on WhatsApp sync into OpenClaw MEMORY.md automatically.
+                Messages sent from your phone sync into OpenMomo MEMORY.md automatically.
               </div>
             )}
 
@@ -332,7 +332,7 @@ export function ChatView({
                   </span>
                   <span className="max-w-[420px] text-[13.5px] leading-[20px] text-[#93969B]">
                     {isChannel
-                      ? "Connect WhatsApp via Composio in Settings (=) to bridge phone messages into your OpenClaw workspace."
+                      ? "Connect Momo via Composio in Settings to bridge phone messages into your OpenMomo workspace."
                       : "Local-first workspace ready. Type a message, click the mic for offline voice input, or press Call for a live offline voice session."}
                   </span>
                 </div>

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/providers — Universal API Key Box backend (spec §3.2).
  *   POST { action: "detect",  apiKey }        → prefix + live /v1/models probe

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { NextResponse } from "next/server";
 import { loadState, saveState } from "@/lib/store";
 import { generateStructuredJson } from "@/core/chat/structured";
@@ -28,10 +30,10 @@ export async function POST(req: Request) {
         badgeText: "Live Space",
         badgeTone: "blue",
         description: body.prompt?.trim() || "Custom interactive Space maintained by your companion.",
-        meta: "Created just now · OpenClaw Space",
+        meta: "Created just now · OpenMomo Space",
         prompt: body.prompt?.trim() || "",
         refreshSchedule: "Daily at 7:00 AM",
-        refreshedLabel: "Refreshed just now · Synced with OpenClaw workspace",
+        refreshedLabel: "Refreshed just now · Synced with OpenMomo workspace",
         kpis: [
           { label: "OPEN GOALS", value: String(state.goals.filter((g) => !g.completed).length), note: "Tracked live", accent: "blue" },
           { label: "ACTIVE IDEAS", value: String(state.ideas.length), note: "Ready to execute", accent: "green" },
@@ -45,7 +47,7 @@ export async function POST(req: Request) {
           accent: i === 0 ? "blue" : "default",
         })),
         radar: [
-          { title: "OpenClaw HEARTBEAT.md", subtitle: "Every 30 min autonomous tick", badge: "Active", tone: "blue" },
+          { title: "OpenMomo HEARTBEAT.md", subtitle: "Every 30 min autonomous tick", badge: "Active", tone: "blue" },
         ],
       };
       state.spaces.push(newSpace);
@@ -77,7 +79,7 @@ export async function POST(req: Request) {
       sp.refreshedLabel = `Refreshed ${new Date().toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",
-      })} · Synced with OpenClaw`;
+      })} · Synced with OpenMomo`;
 
       state.activityLog.unshift({
         id: `al-${Date.now()}`,

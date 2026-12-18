@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/chat — real token streaming (SSE) with multi-turn tool execution.
  * Events: token | tool | approval | done | error.

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { NextResponse } from "next/server";
 import { loadState, readWorkspaceFiles, saveState } from "@/lib/store";
 import { generateStructuredJson } from "@/core/chat/structured";
@@ -52,7 +54,7 @@ export async function POST(req: Request) {
         { title: string; description: string; steps: string[]; toolsRequired: string[] }[]
       >(
         state,
-        `Generate 1 high-value proactive idea for the user based on their OpenClaw MEMORY.md and open Goals. Return a JSON array with title, description, steps (array of 3 strings), toolsRequired (array of 2-3 strings).`,
+        `Generate 1 high-value proactive idea for the user based on their OpenMomo MEMORY.md and open Goals. Return a JSON array with title, description, steps (array of 3 strings), toolsRequired (array of 2-3 strings).`,
         `MEMORY:\n${ws.memory}\nGOALS:\n${state.goals.map((g) => g.title).join(", ")}`
       );
       if (generated && generated[0]) {
@@ -63,7 +65,7 @@ export async function POST(req: Request) {
           title: generated[0].title,
           description: generated[0].description,
           steps: generated[0].steps || ["Review context", "Execute via Composio"],
-          toolsRequired: generated[0].toolsRequired || ["OpenClaw", "Composio"],
+          toolsRequired: generated[0].toolsRequired || ["OpenMomo", "Composio"],
         });
         saveState(state);
       }

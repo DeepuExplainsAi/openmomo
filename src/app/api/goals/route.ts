@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 import { NextResponse } from "next/server";
 import { loadState, saveState } from "@/lib/store";
 import { sanitizeErrorMessage } from "@/lib/security";
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
       state.goals.unshift({
         id: `g-${Date.now()}`,
         title: body.title.trim(),
-        description: body.description?.trim() || "Tracked in OpenClaw HEARTBEAT.md",
+        description: body.description?.trim() || "Tracked in OpenMomo HEARTBEAT.md",
         completed: false,
         updatedAt: "Just now",
       });

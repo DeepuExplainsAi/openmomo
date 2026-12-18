@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 /**
  * /api/local-models — spec §3.3 Local Models.
  *   GET  → auto-detected local OpenAI-compatible servers (Ollama / LM Studio /
