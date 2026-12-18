@@ -163,12 +163,8 @@ fs.mkdirSync(stage, { recursive: true });
 const stageServer = path.join(stage, "server");
 fs.mkdirSync(stageServer, { recursive: true });
 const KEEP = ["server.js", "start.cjs", ".next", "node_modules", "public", "package.json", "next.config.mjs", "next.config.js", "next.config.ts", "src", "server", "LICENSE"];
-for (const entry of KEEP) {
-  const src = path.join(standalone, entry);
-  if (fs.existsSync(src)) {
-    fs.cpSync(src, path.join(stageServer, entry), { recursive: true });
-  }
-}
+// (entries are copied by the flatten/materialize pass below — single copy path)
+fs.mkdirSync(path.join(stageServer, ".next"), { recursive: true });
 fs.cpSync(path.join(root, ".next", "static"), path.join(stageServer, ".next", "static"), { recursive: true });
 if (fs.existsSync(path.join(root, "public"))) {
   fs.cpSync(path.join(root, "public"), path.join(stageServer, "public"), { recursive: true });
@@ -202,6 +198,124 @@ fs.writeFileSync(
   )
 );
 
+// Materialize symlinks: cpSync(dereference) still leaves some links (e.g. the
+// .next/node_modules optimized-externals links) as absolute build-machine
+// paths. Resolve every symlink against its ORIGINAL source location and copy
+// the real content into its place — archives on every platform then work.
+function materializeSymlinks(destRoot, srcRoot) {
+  const expandLink = (destPath, srcPath) => {
+    let target = fs.readlinkSync(srcPath);
+    if (!path.isAbsolute(target)) target = path.resolve(path.dirname(srcPath), target);
+    if (!fs.existsSync(target)) {
+      console.error(`[build-desktop] FATAL: dangling symlink in source: ${srcPath} -> ${target}`);
+      process.exit(1);
+    }
+    fs.rmSync(destPath, { force: true });
+    fs.cpSync(target, destPath, { recursive: true, dereference: false });
+    walk(destPath); // materialize any links inside the expanded content
+  };
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const destPath = path.join(dir, entry.name);
+      if (entry.isSymbolicLink()) {
+        expandLink(destPath, path.join(srcRoot, path.relative(destRoot, destPath)));
+      } else if (entry.isDirectory()) {
+        walk(destPath);
+      }
+    }
+  };
+  // root may itself be a symlink, a directory, or a plain file
+  const rootLstat = fs.lstatSync(srcRoot);
+  if (rootLstat.isSymbolicLink()) {
+    expandLink(destRoot, srcRoot);
+  } else if (rootLstat.isDirectory()) {
+    fs.cpSync(srcRoot, destRoot, { recursive: true, dereference: false });
+    walk(destRoot);
+  } else {
+    fs.copyFileSync(srcRoot, destRoot);
+  }
+}
+// node_modules gets FLATTENED npm-style from the pnpm virtual store: a
+// package dir keeps no sibling links, so plain Node resolution works on every
+// platform and survives any archive format. All store entries are unique
+// name@version here (verified), so first-wins flattening is lossless.
+function flattenPnpmStore(srcNm, destNm) {
+  const store = path.join(srcNm, ".pnpm");
+  if (!fs.existsSync(store)) {
+    fs.cpSync(srcNm, destNm, { recursive: true, dereference: true });
+    return;
+  }
+  fs.mkdirSync(destNm, { recursive: true });
+  const place = (pkgDir, nodeModulesDir) => {
+    // pkgDir = <...>/node_modules/<name> or <...>/node_modules/@scope/<name>
+    const name = path.relative(nodeModulesDir, pkgDir);
+    const target = path.join(destNm, name);
+    if (fs.existsSync(target)) return; // unique name@version set — identical
+    fs.cpSync(pkgDir, target, { recursive: true, dereference: true });
+  };
+  for (const entry of fs.readdirSync(store)) {
+    const entryNm = path.join(store, entry, "node_modules");
+    if (!fs.existsSync(entryNm)) continue;
+    for (const top of fs.readdirSync(entryNm)) {
+      if (top.startsWith("@")) {
+        for (const sub of fs.readdirSync(path.join(entryNm, top))) {
+          place(path.join(entryNm, top, sub), entryNm);
+        }
+      } else {
+        place(path.join(entryNm, top), entryNm);
+      }
+    }
+  }
+  // hoisted links under .pnpm/node_modules as fallback source
+  const hoisted = path.join(store, "node_modules");
+  if (fs.existsSync(hoisted)) {
+    for (const top of fs.readdirSync(hoisted)) {
+      if (top.startsWith("@")) {
+        for (const sub of fs.readdirSync(path.join(hoisted, top))) {
+          place(path.join(hoisted, top, sub), hoisted);
+        }
+      } else place(path.join(hoisted, top), hoisted);
+    }
+  }
+}
+for (const entry of KEEP) {
+  const src = path.join(standalone, entry);
+  if (!fs.existsSync(src)) continue;
+  const dest = path.join(stageServer, entry);
+  if (entry === "node_modules") {
+    flattenPnpmStore(src, dest);
+  } else {
+    materializeSymlinks(dest, src);
+  }
+}
+console.log("[build-desktop] node_modules flattened npm-style; other symlinks materialized");
+
+// Sanity gate A: no symlinks may remain anywhere in the staged server tree.
+(function assertNoSymlinks(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) {
+      console.error(`[build-desktop] FATAL: symlink survived staging: ${p}`);
+      process.exit(1);
+    }
+    if (entry.isDirectory()) assertNoSymlinks(p);
+  }
+})(stageServer);
+console.log("[build-desktop] staged server tree is symlink-free");
+
+// Sanity gate B: the exact specifier that failed in the field must resolve
+// from the packaged layout (next/dist/shared/lib -> @swc/helpers).
+const probe = `require.resolve("@swc/helpers/_/_interop_require_default", { paths: [${JSON.stringify(
+  path.join(stageServer, "node_modules", "next", "dist", "shared", "lib")
+)}] }); console.log("RESOLVED");`;
+const probeRun = spawnSync(process.execPath, ["-e", probe], { encoding: "utf8" });
+if (probeRun.status !== 0 || !String(probeRun.stdout).includes("RESOLVED")) {
+  console.error("[build-desktop] FATAL: @swc/helpers does not resolve from the staged server:");
+  console.error(probeRun.stderr || probeRun.stdout);
+  process.exit(1);
+}
+console.log("[build-desktop] module resolution OK (@swc/helpers reachable from next)");
+
 // 4. Pinned portable Node runtime
 await provisionNodeRuntime(stage);
 
@@ -218,7 +332,7 @@ console.log(`[build-desktop] packaging target: ${targetArg}`);
 const ebStage = path.join(root, "build", `eb-stage-${targetArg}`);
 fs.rmSync(ebStage, { recursive: true, force: true });
 fs.mkdirSync(ebStage, { recursive: true });
-fs.cpSync(stage, ebStage, { recursive: true });
+fs.cpSync(stage, ebStage, { recursive: true, dereference: true });
 fs.writeFileSync(
   path.join(ebStage, "package-lock.json"),
   JSON.stringify(

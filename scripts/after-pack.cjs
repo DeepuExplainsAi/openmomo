@@ -21,9 +21,9 @@ exports.default = async function afterPack(context) {
     throw new Error("after-pack: OPENMOMO_AFTERPACK_SERVER / OPENMOMO_AFTERPACK_RUNTIME not set — run via scripts/build-desktop.mjs");
   }
   fs.rmSync(path.join(resources, "server"), { recursive: true, force: true });
-  fs.cpSync(serverSrc, path.join(resources, "server"), { recursive: true });
+  fs.cpSync(serverSrc, path.join(resources, "server"), { recursive: true, dereference: true });
   fs.rmSync(path.join(resources, "node-runtime"), { recursive: true, force: true });
-  fs.cpSync(runtimeSrc, path.join(resources, "node-runtime"), { recursive: true });
+  fs.cpSync(runtimeSrc, path.join(resources, "node-runtime"), { recursive: true, dereference: true });
   console.log("[after-pack] server + node-runtime copied into resources/");
 
   const localesDir = path.join(resources, "locales");
