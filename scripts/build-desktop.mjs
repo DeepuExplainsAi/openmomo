@@ -98,11 +98,8 @@ async function provisionNodeRuntime(stageDir) {
   fs.rmSync(extractDir, { recursive: true, force: true });
   fs.mkdirSync(extractDir, { recursive: true });
 
-  if (art.file.endsWith(".zip")) {
-    run("unzip", ["-q", archive, "-d", extractDir]);
-  } else {
-    run("tar", ["-xf", archive, "-C", extractDir]);
-  }
+  // bsdtar (Windows/macOS) extracts .zip too; Windows runners have no `unzip`.
+  run("tar", ["-xf", archive, "-C", extractDir]);
   const inner = fs.readdirSync(extractDir).find((d) => d.startsWith("node-v"));
   const nodeRoot = path.join(extractDir, inner);
   if (art.file.endsWith(".zip")) {
