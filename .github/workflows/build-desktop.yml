@@ -43,6 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        name: ${{ fromJSON(inputs.platform == 'all' && '["windows","macos","linux"]' || format('["{0}"]', inputs.platform)) }}
         include:
           - name: windows
             os: windows-latest
@@ -64,7 +65,6 @@ jobs:
               dist/*.deb
               dist/*.rpm
               dist/*.tar.gz
-    if: ${{ inputs.platform == 'all' || inputs.platform == matrix.name }}
     steps:
       - uses: actions/checkout@v7
 
