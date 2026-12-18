@@ -1,6 +1,6 @@
 {
   "name": "openmomo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "OpenMomo \u2014 proprietary local-first personal companion OS: zero-cloud-dependency Desktop (Electron) + Android (Capacitor) application with unified providers, offline voice, local shell, MCP tools, and SQLite low-storage engine.",
   "engines": {
