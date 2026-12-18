@@ -5,7 +5,7 @@
  *   - Secrets:  Android Keystore via @capgo/capacitor-secure-storage
  *   - Files:    @capacitor/filesystem (sandboxed app storage)
  *   - Shell:    strict toggle-gated (OFF by default → denied)
- *   - Voice:    Sherpa-ONNX native plugin (OpenmuseVoice)
+ *   - Voice:    Sherpa-ONNX native plugin (OpenmomoVoice)
  *
  * Everything runs on-device: zero cloud server (spec §6.4).
  */
@@ -87,7 +87,7 @@ export class CapacitorSqlite {
   async init(): Promise<void> {
     if (this.ready) return;
     const db = await this.db();
-    await db.open({ database: "openmuse", encrypted: false });
+    await db.open({ database: "openmomo", encrypted: false });
     // Spec §5.1 — same hygiene PRAGMAs as the desktop engine.
     await db.execute({
       statements: [
@@ -185,5 +185,5 @@ export interface NativeVoicePlugin {
 }
 
 export function getNativeVoicePlugin(): NativeVoicePlugin | null {
-  return ((globalThis as { OpenmuseVoice?: NativeVoicePlugin }).OpenmuseVoice ?? null);
+  return ((globalThis as { OpenmomoVoice?: NativeVoicePlugin }).OpenmomoVoice ?? null);
 }

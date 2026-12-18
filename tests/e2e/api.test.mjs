@@ -1,6 +1,6 @@
 /**
  * End-to-end API tests (spec §7 Phase 7).
- * Boots the production server (`next start`) with an isolated OPENMUSE_DATA_DIR
+ * Boots the production server (`next start`) with an isolated OPENMOMO_DATA_DIR
  * and exercises the full local-first API surface + security middleware.
  *
  * Requires a server build: run `pnpm build` before `pnpm test:e2e`.
@@ -14,7 +14,7 @@ import path from "node:path";
 import net from "node:net";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmuse-e2e-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmomo-e2e-"));
 
 let server = null;
 let base = "";
@@ -54,7 +54,7 @@ before(async () => {
     [path.join(root, "node_modules", "next", "dist", "bin", "next"), "start", "--hostname", "127.0.0.1", "--port", String(port)],
     {
       cwd: root,
-      env: { ...process.env, NODE_ENV: "production", OPENMUSE_DATA_DIR: tmp, OPENMUSE_DESKTOP: "1" },
+      env: { ...process.env, NODE_ENV: "production", OPENMOMO_DATA_DIR: tmp, OPENMOMO_DESKTOP: "1" },
       stdio: "ignore",
     }
   );
@@ -115,7 +115,7 @@ test("local shell executes safe commands and gates destructive ones", async () =
   const destructive = await fetch(`${base}/api/shell`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ command: "rm -rf /tmp/openmuse-e2e-victim" }),
+    body: JSON.stringify({ command: "rm -rf /tmp/openmomo-e2e-victim" }),
   });
   assert.equal(destructive.status, 200);
   const destData = await destructive.json();

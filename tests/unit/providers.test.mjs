@@ -7,8 +7,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmuse-prov-"));
-process.env.OPENMUSE_DATA_DIR = tmp;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmomo-prov-"));
+process.env.OPENMOMO_DATA_DIR = tmp;
 
 const { initStore, loadState } = await import("../../src/core/storage/state-store.ts");
 const { sealSecret, openSecret, hasSecret, deleteSecret } = await import("../../src/core/providers/vault.ts");

@@ -6,7 +6,7 @@
  * bridge consumes directly (zero server on Android — spec §6).
  */
 import type OpenAI from "openai";
-import type { ChatMessage, OpenMuseState, PendingApproval, ToolTrace } from "@/lib/types";
+import type { ChatMessage, OpenMomoState, PendingApproval, ToolTrace } from "@/lib/types";
 import { loadState, saveState, readWorkspaceFiles, updateState } from "@/core/storage/state-store";
 import { resolveChatConfig, createChatClient } from "@/core/providers/provider-manager";
 import { buildSystemPrompt } from "./prompt";

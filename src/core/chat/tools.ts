@@ -4,7 +4,7 @@
  * local shell tool — permission-gated, workspace-scoped.
  */
 import type OpenAI from "openai";
-import type { OpenMuseState, PendingApproval, ToolTrace } from "@/lib/types";
+import type { OpenMomoState, PendingApproval, ToolTrace } from "@/lib/types";
 import { appendMemoryFact, updateState } from "@/core/storage/state-store";
 import { runLocalShell, isDestructiveCommand } from "@/core/tools/shell";
 import { readWorkspaceFile, writeWorkspaceFileScoped } from "@/core/tools/shell";
@@ -137,7 +137,7 @@ export interface ToolDispatchResult {
 export async function dispatchTool(
   fnName: string,
   args: Record<string, unknown>,
-  ctx: { state: OpenMuseState; threadId: string }
+  ctx: { state: OpenMomoState; threadId: string }
 ): Promise<ToolDispatchResult> {
   const t0 = Date.now();
   const traceBase = { id: `tr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` };

@@ -2,7 +2,7 @@
  * Downloadable Local ONNX Voice Manager (spec §4.2 — replaces ElevenLabs).
  *
  * Desktop: Piper / Kokoro ONNX (TTS) + Whisper / Sherpa-ONNX (STT).
- * Android: Sherpa-ONNX native library (src/core/mobile OpenmuseVoice plugin).
+ * Android: Sherpa-ONNX native library (src/core/mobile OpenmomoVoice plugin).
  *
  * Users download compact quantized voice packs (~30–80 MB) on demand from
  * Settings; once downloaded, Voice Call PiP and Hold-to-Talk work 100% offline

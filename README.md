@@ -1,6 +1,6 @@
-# OpenMuse — Local-First Personal Companion OS
+# OpenMomo — Local-First Personal Companion OS
 
-OpenMuse is a **100% local-first, zero-cloud personal companion OS**: a beautiful
+OpenMomo is a **100% local-first, zero-cloud personal companion OS**: a beautiful
 paper-shader desktop + mobile workspace with AI chat, voice, scheduled tasks,
 approval-gated tools, and durable memory — everything runs and stores **on your
 own machine**.
@@ -50,10 +50,10 @@ GitHub Actions **manual build buttons** (Actions tab → *Run workflow*):
 
 | Workflow | Output |
 | --- | --- |
-| `Build Desktop (manual)` → windows | `OpenMuse-Setup-<version>.exe` (NSIS) |
-| `Build Desktop (manual)` → macos | `OpenMuse-<version>-<arch>.dmg` (x64 + arm64) |
-| `Build Desktop (manual)` → linux | `OpenMuse-<version>.AppImage` |
-| `Build Android APK (manual)` | `OpenMuse.apk` (installable) + `OpenMuse-release-unsigned.apk` |
+| `Build Desktop (manual)` → windows | `OpenMomo-Setup-<version>.exe` (NSIS) |
+| `Build Desktop (manual)` → macos | `OpenMomo-<version>-<arch>.dmg` (x64 + arm64) |
+| `Build Desktop (manual)` → linux | `OpenMomo-<version>.AppImage` |
+| `Build Android APK (manual)` | `OpenMomo.apk` (installable) + `OpenMomo-release-unsigned.apk` |
 
 `CI` runs typecheck → unit tests → production build → **E2E API tests** →
 static export build → dependency audit on every push/PR.
@@ -119,7 +119,7 @@ tests/unit · tests/e2e      node:test suites (35 unit + 10 E2E)
 ```
 
 **Data layout** (`~/.app-data` desktop / app-data dir on Android):
-`openmuse.db` (SQLite), `vault.key` (0600, AES-256-GCM secrets), `workspace/`
+`openmomo.db` (SQLite), `vault.key` (0600, AES-256-GCM secrets), `workspace/`
 (SOUL/MEMORY/HEARTBEAT + Agents/Shared), `blobs/` (content-addressed), `logs/`,
 `runtimes/`, `voices/`, `media/`, `tmp/`.
 

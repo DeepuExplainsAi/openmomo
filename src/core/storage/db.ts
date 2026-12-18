@@ -147,25 +147,26 @@ export class LocalDatabase {
 let defaultDb: LocalDatabase | null = null;
 
 /**
- * App data root (spec: `~/.app-data`), overridable via OPENMUSE_DATA_DIR.
+ * App data root (spec: `~/.app-data`), overridable via OPENMOMO_DATA_DIR.
  * All engine state (SQLite, blobs, logs, runtimes, voice packs) lives under it
  * so the storage janitor can enforce the 200–300 MB budget on ONE directory.
  */
 export function getAppDataDir(): string {
-  const override = process.env.OPENMUSE_DATA_DIR?.trim();
+  // Legacy OPENMUSE_DATA_DIR still honoured so existing setups keep working.
+  const override = process.env.OPENMOMO_DATA_DIR?.trim() || process.env.OPENMUSE_DATA_DIR?.trim();
   const root = override || `${process.env.HOME || process.env.USERPROFILE || "."}/.app-data`;
   fs.mkdirSync(root, { recursive: true });
   return root;
 }
 
 export function getDbPath(): string {
-  return path.join(getAppDataDir(), "openmuse.db");
+  return path.join(getAppDataDir(), "openmomo.db");
 }
 
 /** Process-wide shared database handle (WAL allows concurrent readers). */
 export function getDb(): LocalDatabase {
   if (!defaultDb) {
-    defaultDb = new LocalDatabase({ file: getDbPath(), lowMemory: process.env.OPENMUSE_LOW_MEMORY === "true" });
+    defaultDb = new LocalDatabase({ file: getDbPath(), lowMemory: process.env.OPENMOMO_LOW_MEMORY === "true" });
   }
   return defaultDb;
 }

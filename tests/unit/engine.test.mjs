@@ -8,8 +8,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmuse-engine-"));
-process.env.OPENMUSE_DATA_DIR = tmp;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmomo-engine-"));
+process.env.OPENMOMO_DATA_DIR = tmp;
 
 const { initStore, loadState, saveState } = await import("../../src/core/storage/state-store.ts");
 const { parseCron, cronMatches, nextCronRun, CADENCE_CRON } = await import("../../src/core/scheduler/cron.ts");
@@ -53,9 +53,9 @@ test("destructive command detection (spec §4.3)", () => {
 });
 
 test("workspace shell executes commands with output + exit code", async () => {
-  const res = await runLocalShell("echo openmuse-test");
+  const res = await runLocalShell("echo openmomo-test");
   assert.equal(res.exitCode, 0);
-  assert.match(res.output, /openmuse-test/);
+  assert.match(res.output, /openmomo-test/);
   const fail = await runLocalShell("exit 3");
   assert.equal(fail.exitCode, 3);
 });

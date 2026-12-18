@@ -25,7 +25,7 @@ function formatDateLabel(iso?: string | Date): string {
 
 export async function ensureAgentMailInbox(
   settings: RuntimeSettings,
-  username = "openmuse-companion"
+  username = "openmomo-companion"
 ): Promise<{ inboxId: string; created: boolean }> {
   const client = getClient();
   if (!client) {

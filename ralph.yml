@@ -1,0 +1,14 @@
+# Ralph Orchestrator Configuration — OpenMomo hardening session.
+# Format mirrors the validated config used in the build workspace.
+
+cli:
+  backend: "custom"
+  # Loop worker invoked per iteration: verifies the acceptance gates
+  # (typecheck + unit + e2e) and closes the loop with TASKS_DONE once the
+  # final deliverable ZIP is present.
+  command: "scripts/ralph-iteration-worker.sh"
+  prompt_mode: "stdin"
+
+event_loop:
+  prompt_file: "PROMPT.md"
+  completion_promise: "LOOP_COMPLETE"

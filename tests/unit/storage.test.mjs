@@ -1,6 +1,6 @@
 /**
  * Unit tests — local storage engine (spec §5).
- * Runs against a temp OPENMUSE_DATA_DIR; real node:sqlite, real files.
+ * Runs against a temp OPENMOMO_DATA_DIR; real node:sqlite, real files.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,8 +8,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmuse-test-"));
-process.env.OPENMUSE_DATA_DIR = tmp;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "openmomo-test-"));
+process.env.OPENMOMO_DATA_DIR = tmp;
 
 const { initStore, loadState, saveState, readWorkspaceFiles, writeWorkspaceFile, getIntegrationStatus } = await import(
   "../../src/core/storage/state-store.ts"
@@ -23,7 +23,7 @@ const { compactHistory, applyCompaction, estimateTokens, storeLargePayload, reso
 
 test("initStore creates the app data layout", () => {
   initStore();
-  assert.ok(fs.existsSync(path.join(tmp, "openmuse.db")));
+  assert.ok(fs.existsSync(path.join(tmp, "openmomo.db")));
   // workspace + blobs dirs are created on demand by the module APIs
   writeWorkspaceFile("heartbeat", "ok");
   putBlob("warmup");

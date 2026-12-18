@@ -1,22 +1,28 @@
 /**
- * OpenMuse Desktop — Electron main process (spec §3.1, Proprietary Target #1).
+ * OpenMomo Desktop — Electron main process (Proprietary Target #1).
  *
- * Launches the local Next.js server (standalone build) as a hidden utility
- * process bound to 127.0.0.1, then opens the app window against it.
- * Zero cloud: everything stays on the machine.
+ * Architecture (root-cause fix for "Local server exited early (code 1)"):
+ *   - The Next.js standalone server runs under a PINNED portable Node runtime
+ *     shipped in resources/node-runtime/ (no utilityProcess quirks, no ABI
+ *     surprises). In dev, falls back to system node.
+ *   - server/start.cjs re-roots the bundle to the install path at boot.
+ *   - stdout/stderr are captured to a log file; crashes show the log path and
+ *     the app offers Retry instead of dying. The window stays open.
  */
-const { app, BrowserWindow, Menu, shell, utilityProcess, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require("electron");
+const { spawn } = require("node:child_process");
 const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
-const os = require("node:os");
 
 const isMac = process.platform === "darwin";
-const isDev = !app.isPackaged;
+const isWin = process.platform === "win32";
 
 let mainWindow = null;
 let serverProcess = null;
-let serverPort = 3000;
+let serverPort = 0;
+let serverLogPath = "";
+let starting = false;
 
 /** Find a free localhost port. */
 function getFreePort() {
@@ -31,60 +37,140 @@ function getFreePort() {
   });
 }
 
-/** Server entry: standalone build ships as server/server.js with node_modules beside it. */
+function log(...args) {
+  const line = `[openmomo ${new Date().toISOString()}] ${args.join(" ")}\n`;
+  try {
+    if (serverLogPath) fs.appendFileSync(serverLogPath, line);
+  } catch {
+    /* logging must never crash the app */
+  }
+  process.stdout.write(line);
+}
+
+/** resources/server/start.cjs when packaged; .next/standalone (dev) or staged. */
 function resolveServerEntry() {
   const candidates = [
-    path.join(process.resourcesPath || "", "server", "server.js"), // packaged
-    path.join(__dirname, "..", ".next", "standalone", "server.js"), // dev
-    path.join(__dirname, "..", "server", "server.js"), // staged
+    path.join(process.resourcesPath || "", "server", "start.cjs"),
+    path.join(process.resourcesPath || "", "server", "server.js"),
+    path.join(__dirname, "..", ".next", "standalone", "start.cjs"),
+    path.join(__dirname, "..", ".next", "standalone", "server.js"),
+    path.join(__dirname, "..", "server", "start.cjs"),
+    path.join(__dirname, "..", "server", "server.js"),
   ];
   for (const c of candidates) if (fs.existsSync(c)) return c;
   return null;
 }
 
+/** Pinned portable Node runtime shipped with the app (resources/node-runtime/). */
+function resolveNodeRuntime() {
+  const exe = isWin ? "node.exe" : "node";
+  const candidates = [
+    path.join(process.resourcesPath || "", "node-runtime", exe),
+    path.join(__dirname, "..", "node-runtime", exe),
+    path.join(__dirname, "..", "node-runtime", "bin", exe),
+  ];
+  for (const c of candidates) {
+    try {
+      if (fs.existsSync(c)) {
+        fs.chmodSync(c, 0o755);
+        return c;
+      }
+    } catch {
+      /* keep looking */
+    }
+  }
+  return null; // dev fallback: system node
+}
+
 function startServer() {
   return new Promise(async (resolve, reject) => {
+    if (starting) return reject(new Error("Server start already in progress."));
+    starting = true;
+
     const entry = resolveServerEntry();
     if (!entry) {
-      reject(new Error("Server build not found. Run `pnpm build:desktop` first."));
-      return;
+      starting = false;
+      return reject(new Error("Server build not found. Run `pnpm build:desktop` first."));
     }
+
     serverPort = await getFreePort();
     const dataDir = path.join(app.getPath("userData"), "app-data");
+    const logDir = path.join(app.getPath("userData"), "logs");
     fs.mkdirSync(dataDir, { recursive: true });
+    fs.mkdirSync(logDir, { recursive: true });
+    serverLogPath = path.join(logDir, "server.log");
+    fs.writeFileSync(serverLogPath, `===== server start ${new Date().toISOString()} =====\n`);
+    log(`entry=${entry}`);
 
-    serverProcess = utilityProcess.fork(entry, [], {
+    const nodeBin = resolveNodeRuntime() || process.execPath;
+    const useElectronAsNode = !resolveNodeRuntime() && !isWin;
+    log(`runtime=${nodeBin}${useElectronAsNode ? " (ELECTRON_RUN_AS_NODE)" : ""}`);
+
+    serverProcess = spawn(nodeBin, [entry], {
       cwd: path.dirname(entry),
-      stdio: "inherit",
       env: {
         ...process.env,
         NODE_ENV: "production",
         PORT: String(serverPort),
         HOSTNAME: "127.0.0.1",
-        OPENMUSE_DATA_DIR: dataDir,
-        OPENMUSE_DESKTOP: "1",
-        OPENMUSE_ELECTRON: "1",
+        OPENMOMO_DATA_DIR: dataDir,
+        OPENMOMO_DESKTOP: "1",
+        OPENMOMO_ELECTRON: "1",
+        ELECTRON_RUN_AS_NODE: useElectronAsNode ? "1" : "",
       },
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
     });
 
-    serverProcess.once("exit", (code) => reject(new Error(`Local server exited early (code ${code}). Entry: ${entry}`)));
+    serverProcess.stdout.on("data", (d) => log("[server]", String(d).trimEnd()));
+    serverProcess.stderr.on("data", (d) => log("[server:err]", String(d).trimEnd()));
+
+    serverProcess.once("exit", (code) => {
+      log(`server exited with code ${code}`);
+      serverProcess = null;
+      starting = false;
+      reject(
+        new Error(
+          `Local server exited early (code ${code}).\nEntry: ${entry}\nLog: ${serverLogPath}\n\n` +
+            `Open the log for the exact error. Common causes: corrupted install (re-run the installer), ` +
+            `or antivirus blocking the bundled Node runtime.`
+        )
+      );
+    });
 
     // Poll the port until the server answers.
-    const deadline = Date.now() + 30000;
+    const deadline = Date.now() + 45000;
     const tryConnect = () => {
       const socket = net.connect(serverPort, "127.0.0.1");
       socket.once("connect", () => {
         socket.destroy();
+        starting = false;
+        log(`server ready on 127.0.0.1:${serverPort}`);
         resolve();
       });
       socket.once("error", () => {
         socket.destroy();
-        if (Date.now() > deadline) reject(new Error("Local server failed to start within 30 s."));
-        else setTimeout(tryConnect, 300);
+        if (Date.now() > deadline) {
+          starting = false;
+          reject(new Error(`Local server failed to start within 45 s.\nLog: ${serverLogPath}`));
+        } else {
+          setTimeout(tryConnect, 300);
+        }
       });
     };
     tryConnect();
   });
+}
+
+function stopServer() {
+  if (!serverProcess) return;
+  try {
+    if (isWin) serverProcess.kill();
+    else serverProcess.kill("SIGTERM");
+  } catch {
+    /* already gone */
+  }
+  serverProcess = null;
 }
 
 function buildMenu() {
@@ -93,15 +179,7 @@ function buildMenu() {
     { role: "fileMenu" },
     {
       label: "Edit",
-      submenu: [
-        { role: "undo" },
-        { role: "redo" },
-        { type: "separator" },
-        { role: "cut" },
-        { role: "copy" },
-        { role: "paste" },
-        { role: "selectAll" },
-      ],
+      submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }],
     },
     {
       label: "View",
@@ -112,8 +190,8 @@ function buildMenu() {
       role: "help",
       submenu: [
         {
-          label: "OpenMuse Documentation",
-          click: () => shell.openExternal("https://github.com/openmuse/openmuse"),
+          label: "OpenMomo Documentation",
+          click: () => shell.openExternal("https://github.com/DeepuExplainsAi/openmomo"),
         },
       ],
     },
@@ -125,9 +203,9 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 860,
-    minWidth: 900,
-    minHeight: 640,
-    title: "OpenMuse",
+    minWidth: 420,
+    minHeight: 560,
+    title: "OpenMomo",
     backgroundColor: "#181819",
     autoHideMenuBar: false,
     webPreferences: {
@@ -140,7 +218,6 @@ function createWindow() {
 
   mainWindow.loadURL(`http://127.0.0.1:${serverPort}`);
 
-  // External links open in the default browser — never inside the app shell.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("http://127.0.0.1")) return { action: "allow" };
     shell.openExternal(url);
@@ -157,11 +234,42 @@ function handleDeepLink(url) {
   if (!url || !url.startsWith("app://")) return;
   if (mainWindow) {
     mainWindow.webContents.executeJavaScript(
-      `window.__openmuseDeepLink = ${JSON.stringify(url)}; window.dispatchEvent(new CustomEvent("openmuse-deep-link", { detail: ${JSON.stringify(url)} }));`,
+      `window.__openmomoDeepLink = ${JSON.stringify(url)}; window.dispatchEvent(new CustomEvent("openmomo-deep-link", { detail: ${JSON.stringify(url)} }));`,
       true
     );
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
+  }
+}
+
+async function boot() {
+  buildMenu();
+  try {
+    await startServer();
+    createWindow();
+  } catch (err) {
+    const message = String(err && err.message ? err.message : err);
+    log("boot failure:", message);
+    const choice = dialog.showMessageBoxSync({
+      type: "question",
+      title: "OpenMomo",
+      message: "What would you like to do?",
+      detail: message,
+      buttons: ["Retry", "Open Log", "Quit"],
+      defaultId: 0,
+      cancelId: 2,
+    });
+    if (choice === 0) {
+      stopServer();
+      return boot();
+    }
+    if (choice === 1 && serverLogPath) {
+      shell.openPath(serverLogPath);
+      // Keep the app alive with a minimal window so it never "just disappears".
+      createWindow();
+      return;
+    }
+    app.quit();
   }
 }
 
@@ -180,43 +288,21 @@ if (!gotLock) {
 
   app.on("open-url", (_event, url) => handleDeepLink(url));
 
-  app.whenReady().then(async () => {
+  app.whenReady().then(() => {
     if (isMac) app.setAsDefaultProtocolClient("app");
     else app.setAsDefaultProtocolClient("app", process.execPath, [path.resolve(process.argv[1] || "")]);
-
-    buildMenu();
-
-    try {
-      await startServer();
-      createWindow();
-    } catch (err) {
-      dialog.showErrorBox("OpenMuse failed to start", String(err && err.message ? err.message : err));
-      app.quit();
-      return;
-    }
-
-    app.on("activate", () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow();
-    });
+    boot();
   });
 
   app.on("window-all-closed", () => {
     if (!isMac) app.quit();
   });
 
-  app.on("before-quit", () => {
-    if (serverProcess) {
-      try {
-        serverProcess.kill();
-      } catch {
-        /* already gone */
-      }
-    }
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0 && serverProcess) createWindow();
   });
+
+  app.on("before-quit", () => stopServer());
 }
 
-// Expose the deep-link path to the renderer via IPC (used by the OAuth callback).
-ipcMain.handle("openmuse:get-deep-link", () => process.argv.find((a) => typeof a === "string" && a.startsWith("app://")) || null);
-
-// Keep os import alive for platform-specific menu spacing (used by isMac checks).
-void os;
+ipcMain.handle("openmomo:get-deep-link", () => process.argv.find((a) => typeof a === "string" && a.startsWith("app://")) || null);

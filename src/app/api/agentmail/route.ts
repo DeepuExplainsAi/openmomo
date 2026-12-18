@@ -36,7 +36,7 @@ export async function POST(req: Request) {
 
     if (body.action === "create_inbox") {
       const rawUsername =
-        body.username || state.companion.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "openmuse";
+        body.username || state.companion.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "openmomo";
       const safeUsername = validateSlugOrId(rawUsername.toLowerCase(), "AgentMail username", 48);
       const res = await ensureAgentMailInbox(state.settings, safeUsername);
       state.settings.agentMailInboxId = res.inboxId;

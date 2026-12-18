@@ -2,7 +2,7 @@
 
 This document records the provenance of all visual assets shipped in this repository.
 
-> **Disclaimer:** OpenMuse is an independent, unofficial open-source UI exploration inspired by Meta Muse. It is **not** affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. All product names, logos, and brands mentioned as optional integration or model targets are property of their respective owners.
+> **Disclaimer:** OpenMomo is an independent, unofficial open-source UI exploration inspired by Meta Muse. It is **not** affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. All product names, logos, and brands mentioned as optional integration or model targets are property of their respective owners.
 
 ---
 
@@ -10,7 +10,7 @@ This document records the provenance of all visual assets shipped in this reposi
 
 | Path | Provenance | Status |
 | --- | --- | --- |
-| `assets/icon.svg` | 4-line geometric SVG authored for OpenMuse (`#db2777` tile with `"O"`). | Original |
+| `assets/icon.svg` | 4-line geometric SVG authored for OpenMomo (`#db2777` tile with `"O"`). | Original |
 | `public/assets/design/companion-headshot.svg`, `companion-standing.svg` | Freshly authored minimalist dark-mode orb companion SVGs. | Original |
 | `public/assets/design/podcast-cover-{1,2,3}.svg` | Freshly authored abstract dark-mode gradient & audio motif SVGs. | Original |
 | `public/assets/design/icon-3d-*.svg`, `icon-space-*.svg` (11 SVGs) | Freshly authored 72×72 dark-mode geometric icon SVGs. | Original |
@@ -31,6 +31,6 @@ During early local UI exploration, raster crops from Meta Muse screenshots and i
 
 ## 3. Contributor Asset Policy
 
-When contributing artwork, icons, or screenshots to OpenMuse:
+When contributing artwork, icons, or screenshots to OpenMomo:
 - Submit only original assets or assets with a verified MIT-compatible license (include attribution if required).
 - Do not commit screenshots, cropped icons, mascots, or proprietary brand marks from third-party products.

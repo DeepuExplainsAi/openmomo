@@ -59,6 +59,7 @@ export function ChatView({
   onVoiceTurnSync,
 }: ChatViewProps) {
   const [sidebarFilter, setSidebarFilter] = useState("");
+  const [mobileThreads, setMobileThreads] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const activeThread =
@@ -83,9 +84,20 @@ export function ChatView({
 
   return (
     <div className="flex h-full min-w-0 flex-1 bg-[#181819]">
-      {/* Chat Secondary Sidebar (216px, exact 1:1) */}
-      {sidebarOpen && (
-        <div className="flex h-full w-[216px] shrink-0 flex-col gap-4 border-r border-[#2B2B2D] bg-[#181819] px-3 pt-3">
+      {/* Chat Secondary Sidebar — desktop: 216px column; mobile: slide-over drawer */}
+      {(sidebarOpen || mobileThreads) && (
+        <div
+          className={`${mobileThreads ? "fixed inset-y-0 left-0 z-40 w-[248px] shadow-2xl" : "hidden"} md:relative md:z-auto md:flex md:w-[216px] md:shadow-none h-full shrink-0 flex-col gap-4 border-r border-[#2B2B2D] bg-[#181819] px-3 pt-3`}
+        >
+          {/* Mobile drawer close */}
+          <button
+            type="button"
+            onClick={() => setMobileThreads(false)}
+            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-[#93969B] hover:bg-[#262627] md:hidden"
+            aria-label="Close threads"
+          >
+            ✕
+          </button>
           <div className="flex items-center gap-2">
             <div className="flex h-[34px] flex-1 items-center gap-2 rounded-full bg-[#323232] px-3">
               <SearchIcon size={14} color="#8C8E92" />
@@ -190,12 +202,29 @@ export function ChatView({
       )}
 
       {/* Main Chat Canvas */}
+      {mobileThreads && (
+        <button
+          type="button"
+          aria-label="Close threads"
+          onClick={() => setMobileThreads(false)}
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+        />
+      )}
       <div className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-between bg-[#181819]">
+        {/* Mobile: open thread drawer */}
+        <button
+          type="button"
+          onClick={() => setMobileThreads(true)}
+          className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[#2E2F31] bg-[#222224] text-[#D4D4D8] md:hidden"
+          aria-label="Open threads"
+        >
+          ☰
+        </button>
         {/* Channel Header vs Floating Companion Header */}
         {isChannel ? (
           <div className="flex h-[60px] w-full shrink-0 items-center justify-between border-b border-[#2B2B2D] px-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#50AE3D]/35 bg-[#1E3A28]">
+              <div className="hidden h-[34px] w-[34px] items-center justify-center rounded-full border border-[#50AE3D]/35 bg-[#1E3A28] md:flex">
                 <ChannelBridgeIcon size={18} color="#50AE3D" />
               </div>
               <div className="flex flex-col">
@@ -233,7 +262,7 @@ export function ChatView({
 
             {/* Top-center floating Companion Avatar + Pill over scroll fade */}
             <div
-              className="pointer-events-none absolute top-0 right-0 left-0 z-10 flex h-[84px] flex-col items-center pt-2.5"
+              className="pointer-events-none absolute top-0 right-0 left-0 z-10 hidden h-[84px] flex-col items-center pt-2.5 md:flex"
               style={{
                 background:
                   "linear-gradient(180deg, rgba(24,24,25,0.92) 0%, rgba(24,24,25,0.58) 68%, rgba(24,24,25,0) 100%)",

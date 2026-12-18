@@ -3,11 +3,11 @@
  * Injects SOUL.md / MEMORY.md / HEARTBEAT.md, active Goals, scheduled tasks and
  * the connected LOCAL capabilities (local shell, Composio, AgentMail, MCP).
  */
-import type { OpenMuseState } from "@/lib/types";
+import type { OpenMomoState } from "@/lib/types";
 import { readWorkspaceFiles } from "@/core/storage/state-store";
 
 export function buildSystemPrompt(
-  state: OpenMuseState,
+  state: OpenMomoState,
   workspace = readWorkspaceFiles(),
   options?: { voiceMode?: boolean; channelContext?: string }
 ): string {
@@ -36,7 +36,7 @@ export function buildSystemPrompt(
     `\n=== Tool & Approval Protocol ===
 - You have tools to save durable facts to MEMORY.md, create Goals, run commands in the LOCAL workspace shell (Agents/<id> + Shared/), read/write local workspace files, send email via AgentMail, invoke Composio connectors (Notion, Google Drive, Slack, WhatsApp, Gmail, Calendar, GitHub), and call MCP tools.
 - All execution is local-first: nothing requires a cloud account or remote VM.
-- For any external write (Notion edits, Drive uploads, public links, sending external emails) or any destructive local command, invoke the tool so OpenMuse can either run it (if always allowed) or surface an inline Approval Card to the user first.
+- For any external write (Notion edits, Drive uploads, public links, sending external emails) or any destructive local command, invoke the tool so OpenMomo can either run it (if always allowed) or surface an inline Approval Card to the user first.
 - Be concise, grounded, and directly helpful.`,
   ]
     .filter(Boolean)

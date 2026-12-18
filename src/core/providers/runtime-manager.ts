@@ -292,7 +292,7 @@ export function attachRuntime(id: string, args: string[] = []): ManagedProcess {
   if (!status?.installed) throw new Error(`Runtime ${id} is not installed.`);
   const child = spawn(status.installPath, args, {
     stdio: ["pipe", "pipe", "pipe"],
-    env: { ...process.env, OPENMUSE_RUNTIME: "1" },
+    env: { ...process.env, OPENMOMO_RUNTIME: "1" },
   }) as ChildProcessWithoutNullStreams;
   const proc: ManagedProcess = { child, runtimeId: id, lastUsedAt: Date.now(), buffer: "" };
   liveProcesses.set(id, proc);

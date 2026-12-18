@@ -13,7 +13,7 @@ release
 *.key
 
 # Local runtime state, personal companion memories, and generated audio
-data/openmuse-state.json
+data/openmomo-state.json
 data/*.db
 data/*.db-wal
 data/*.db-shm
@@ -31,8 +31,8 @@ data/workspace/Shared/
 # Logs, pidfiles & build artifacts
 *.log
 *.pid
-.openmuse-server.pid
-.openmuse-server.log
+.openmomo-server.pid
+.openmomo-server.log
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

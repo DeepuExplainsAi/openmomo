@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OpenMuse",
+  title: "OpenMomo",
   description:
-    "OpenMuse — proprietary local-first personal companion: unified providers, offline voice, local shell, MCP tools, Composio and AgentMail integrations. Zero cloud dependency.",
+    "OpenMomo — proprietary local-first personal companion: unified providers, offline voice, local shell, MCP tools, Composio and AgentMail integrations. Zero cloud dependency.",
 };
 
 export default function RootLayout({

@@ -17,7 +17,7 @@ function extractHost(headerVal: string | null): string {
 
 function getAllowedHosts(): Set<string> {
   const allowed = new Set<string>(LOOPBACK_HOSTS);
-  const extra = process.env.OPENMUSE_ALLOWED_HOSTS || "";
+  const extra = process.env.OPENMOMO_ALLOWED_HOSTS || "";
   for (const raw of extra.split(",")) {
     const h = extractHost(raw);
     if (h) allowed.add(h);
@@ -39,7 +39,7 @@ function getProvidedApiToken(req: NextRequest): string {
   if (auth.toLowerCase().startsWith("bearer ")) {
     return auth.slice(7).trim();
   }
-  return (req.headers.get("x-openmuse-token") || "").trim();
+  return (req.headers.get("x-openmomo-token") || "").trim();
 }
 
 export function middleware(req: NextRequest) {
@@ -57,19 +57,19 @@ export function middleware(req: NextRequest) {
   }
 
   const isLocalHost = LOOPBACK_HOSTS.has(reqHost);
-  const configuredToken = (process.env.OPENMUSE_API_TOKEN || "").trim();
+  const configuredToken = (process.env.OPENMOMO_API_TOKEN || "").trim();
   const isPublicPodcastRead =
     req.method === "GET" &&
-    process.env.OPENMUSE_PUBLIC_PODCAST_RSS === "true" &&
+    process.env.OPENMOMO_PUBLIC_PODCAST_RSS === "true" &&
     (pathname === "/api/podcasts/rss" || pathname.startsWith("/api/podcasts/audio/"));
 
-  // 2. Fail-closed authentication for non-loopback deployments or when OPENMUSE_API_TOKEN is set
+  // 2. Fail-closed authentication for non-loopback deployments or when OPENMOMO_API_TOKEN is set
   if (!isPublicPodcastRead) {
     if (!isLocalHost && !configuredToken) {
       return NextResponse.json(
         {
           error:
-            "Non-localhost access requires OPENMUSE_API_TOKEN to be configured on the server.",
+            "Non-localhost access requires OPENMOMO_API_TOKEN to be configured on the server.",
         },
         { status: 403 }
       );
@@ -79,8 +79,8 @@ export function middleware(req: NextRequest) {
       const provided = getProvidedApiToken(req);
       if (!provided || !constantTimeEquals(provided, configuredToken)) {
         return NextResponse.json(
-          { error: "Unauthorized. Provide Authorization: Bearer <OPENMUSE_API_TOKEN>." },
-          { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="OpenMuse"' } }
+          { error: "Unauthorized. Provide Authorization: Bearer <OPENMOMO_API_TOKEN>." },
+          { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="OpenMomo"' } }
         );
       }
     }

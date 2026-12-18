@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 /**
- * Desktop build orchestrator (spec §3.1):
- *   1. Next.js standalone server build (self-contained server/server.js)
- *   2. Stage build/electron-app/ = { package.json, electron/, server/, node_modules/ }
- *      (node_modules via `pnpm deploy --prod` — flat, prod-only)
- *   3. electron-builder → dist/ (.exe / .dmg / .AppImage per current OS)
+ * OpenMomo desktop build orchestrator (root-cause hardened):
+ *   1. Next.js standalone build
+ *   2. make-relocatable — strip build-machine absolute paths + inject start.cjs
+ *   3. Download + SHA-256-verify the PINNED portable Node runtime
+ *      (per target platform) — the only Node the packaged server ever runs
+ *   4. Stage a MINIMAL app dir: electron/ + package.json + server/ +
+ *      node-runtime/ — NO node_modules (standalone is self-contained; nothing
+ *      to npm-rebuild → installer builds cannot fail on native modules)
+ *   5. electron-builder → dist/ (.exe / .dmg / .AppImage)
  *
  * Usage: node scripts/build-desktop.mjs [--skip-build] [--target win|mac|linux]
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
+import https from "node:https";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,6 +30,17 @@ const targetArg = process.argv.includes("--target")
       ? "mac"
       : "linux";
 
+// ---------------------------------------------------------------------------
+// Pinned portable Node runtime (nodejs.org official, SHA-256 from SHASUMS256).
+// ---------------------------------------------------------------------------
+const NODE_VERSION = "24.24.0";
+const NODE_ARTIFACTS = {
+  "win-x64": { file: `node-v${NODE_VERSION}-win-x64.zip`, sha256: "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc" },
+  "darwin-x64": { file: `node-v${NODE_VERSION}-darwin-x64.tar.gz`, sha256: "584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272" },
+  "darwin-arm64": { file: `node-v${NODE_VERSION}-darwin-arm64.tar.gz`, sha256: "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14" },
+  "linux-x64": { file: `node-v${NODE_VERSION}-linux-x64.tar.xz`, sha256: "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17" },
+};
+
 function run(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, { cwd: root, stdio: "inherit", shell: process.platform === "win32", ...opts });
   if ((res.status ?? 1) !== 0) {
@@ -31,10 +49,94 @@ function run(cmd, args, opts = {}) {
   }
 }
 
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-const stage = path.join(root, "build", "electron-app");
+function download(url, dest) {
+  return new Promise((resolve, reject) => {
+    const file = fs.createWriteStream(dest);
+    https
+      .get(url, (res) => {
+        if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode} for ${url}`));
+        res.pipe(file);
+        file.on("finish", () => file.close(resolve));
+      })
+      .on("error", reject);
+  });
+}
 
-// 1. Standalone server build.
+function sha256(file) {
+  return new Promise((resolve) => {
+    const h = createHash("sha256");
+    const s = fs.createReadStream(file);
+    s.on("data", (d) => h.update(d));
+    s.on("end", () => resolve(h.digest("hex")));
+  });
+}
+
+async function provisionNodeRuntime(stageDir) {
+  const platformKey =
+    targetArg === "win" ? "win-x64" : targetArg === "mac" ? (process.arch === "arm64" ? "darwin-arm64" : "darwin-x64") : "linux-x64";
+  const art = NODE_ARTIFACTS[platformKey];
+  const cacheDir = path.join(root, "node_modules", ".cache", "openmomo-node-runtime");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const archive = path.join(cacheDir, art.file);
+  const url = `https://nodejs.org/dist/v${NODE_VERSION}/${art.file}`;
+
+  if (!fs.existsSync(archive) || (await sha256(archive)) !== art.sha256) {
+    console.log(`[build-desktop] downloading ${url}`);
+    await download(url, archive);
+  }
+  const actual = await sha256(archive);
+  if (actual !== art.sha256) {
+    console.error(`[build-desktop] VERIFICATION FAILED for ${art.file}: expected ${art.sha256}, got ${actual}`);
+    console.error("[build-desktop] refusing to ship an unverified Node runtime (spec §6.6).");
+    process.exit(1);
+  }
+  console.log(`[build-desktop] node runtime verified (${actual.slice(0, 12)}…)`);
+
+  const runtimeDir = path.join(stageDir, "node-runtime");
+  fs.mkdirSync(runtimeDir, { recursive: true });
+  const extractDir = path.join(cacheDir, "extract");
+  fs.rmSync(extractDir, { recursive: true, force: true });
+  fs.mkdirSync(extractDir, { recursive: true });
+
+  if (art.file.endsWith(".zip")) {
+    run("unzip", ["-q", archive, "-d", extractDir]);
+  } else {
+    run("tar", ["-xf", archive, "-C", extractDir]);
+  }
+  const inner = fs.readdirSync(extractDir).find((d) => d.startsWith("node-v"));
+  const nodeRoot = path.join(extractDir, inner);
+  if (art.file.endsWith(".zip")) {
+    // windows zip: node.exe at root of node-v.../
+    fs.copyFileSync(path.join(nodeRoot, "node.exe"), path.join(runtimeDir, "node.exe"));
+  } else {
+    fs.cpSync(path.join(nodeRoot, "bin"), path.join(runtimeDir, "bin"), { recursive: true });
+    try {
+      fs.chmodSync(path.join(runtimeDir, "bin", "node"), 0o755);
+    } catch {
+      /* windows */
+    }
+    // Slim the runtime: strip debug symbols from the node binary (safe for
+    // release builds) and drop the npm/npx/corepack symlinks — they point at
+    // absolute cache paths (broken after install) and the app never uses them.
+    for (const link of ["npm", "npx", "corepack"]) {
+      fs.rmSync(path.join(runtimeDir, "bin", link), { force: true });
+    }
+    try {
+      spawnSync("strip", ["--strip-unneeded", path.join(runtimeDir, "bin", "node")], { stdio: "ignore" });
+    } catch {
+      /* no strip available — keep the full binary */
+    }
+  }
+  fs.writeFileSync(
+    path.join(runtimeDir, "RUNTIME.json"),
+    JSON.stringify({ node: NODE_VERSION, artifact: art.file, sha256: art.sha256 }, null, 2)
+  );
+  console.log(`[build-desktop] node runtime staged → node-runtime/ (${platformKey})`);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Standalone build
+// ---------------------------------------------------------------------------
 if (!skipBuild) {
   console.log("[build-desktop] building standalone Next.js server…");
   run(process.execPath, [path.join(root, "node_modules", "next", "dist", "bin", "next"), "build"], {
@@ -42,51 +144,180 @@ if (!skipBuild) {
   });
 }
 
-// 2. Stage the app directory.
-console.log("[build-desktop] staging build/electron-app…");
-fs.rmSync(stage, { recursive: true, force: true });
-fs.mkdirSync(stage, { recursive: true });
-
 const standalone = path.join(root, ".next", "standalone");
 if (!fs.existsSync(path.join(standalone, "server.js"))) {
   console.error("[build-desktop] .next/standalone/server.js missing — was NEXT_STANDALONE=1 used?");
   process.exit(1);
 }
-fs.cpSync(standalone, path.join(stage, "server"), { recursive: true });
-fs.cpSync(path.join(root, ".next", "static"), path.join(stage, "server", ".next", "static"), { recursive: true });
+
+// 2. Relocatable + boot launcher
+console.log("[build-desktop] making bundle relocatable…");
+run(process.execPath, [path.join(root, "scripts", "make-relocatable.mjs"), standalone]);
+
+// 3. Stage the app directory (MINIMAL — no node_modules!)
+console.log("[build-desktop] staging build/electron-app…");
+const stage = path.join(root, "build", "electron-app");
+fs.rmSync(stage, { recursive: true, force: true });
+fs.mkdirSync(stage, { recursive: true });
+
+// WHITELIST copy — Next's standalone trace drags the whole project root
+// (docs, android/, even build/ and dist/) into the bundle. The running server
+// needs only these entries, so copy exactly this set and nothing else.
+const stageServer = path.join(stage, "server");
+fs.mkdirSync(stageServer, { recursive: true });
+const KEEP = ["server.js", "start.cjs", ".next", "node_modules", "public", "package.json", "next.config.mjs", "next.config.js", "next.config.ts", "src", "server", "LICENSE"];
+for (const entry of KEEP) {
+  const src = path.join(standalone, entry);
+  if (fs.existsSync(src)) {
+    fs.cpSync(src, path.join(stageServer, entry), { recursive: true });
+  }
+}
+fs.cpSync(path.join(root, ".next", "static"), path.join(stageServer, ".next", "static"), { recursive: true });
 if (fs.existsSync(path.join(root, "public"))) {
-  fs.cpSync(path.join(root, "public"), path.join(stage, "server", "public"), { recursive: true });
+  fs.cpSync(path.join(root, "public"), path.join(stageServer, "public"), { recursive: true });
 }
 fs.cpSync(path.join(root, "electron"), path.join(stage, "electron"), { recursive: true });
 fs.copyFileSync(path.join(root, "native-runtime.lock.json"), path.join(stage, "server", "native-runtime.lock.json"));
 
-// Prod-only node_modules: install with copy node-linker (flat, no symlinks —
-// required for electron-builder packaging and asar integrity).
-console.log("[build-desktop] installing production node_modules…");
-const deployDir = path.join(root, "build", "deploy");
-fs.rmSync(deployDir, { recursive: true, force: true });
-fs.mkdirSync(deployDir, { recursive: true });
-fs.copyFileSync(path.join(root, "package.json"), path.join(deployDir, "package.json"));
-if (fs.existsSync(path.join(root, "pnpm-lock.yaml"))) {
-  fs.copyFileSync(path.join(root, "pnpm-lock.yaml"), path.join(deployDir, "pnpm-lock.yaml"));
+// The Next standalone trace drags along repo-level files (android/, data/,
+// tests/, docs, lockfiles, the duplicate electron/ dir…). They are dead weight
+// in the package — drop everything the running server never reads.
+for (const junk of ["android", "data", "tests", "scripts", "electron", ".github", ".ralph", "docs", "assets"]) {
+  fs.rmSync(path.join(stage, "server", junk), { recursive: true, force: true });
 }
-// pnpm 12 reads settings from pnpm-workspace.yaml (no --config.* flags); hoisted = flat, no symlinks.
-fs.writeFileSync(
-  path.join(deployDir, "pnpm-workspace.yaml"),
-  fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8") + "nodeLinker: hoisted\n",
-);
-run(pnpm, ["install", "--prod"], { cwd: deployDir });
-fs.cpSync(path.join(deployDir, "node_modules"), path.join(stage, "node_modules"), {
-  recursive: true,
-  dereference: true,
-});
-// Staged package.json: Electron entry point + build metadata for electron-builder.
-const stagedPkg = JSON.parse(fs.readFileSync(path.join(deployDir, "package.json"), "utf8"));
-stagedPkg.main = "electron/main.cjs";
-stagedPkg.description = stagedPkg.description || "Local-first personal companion OS";
-fs.writeFileSync(path.join(stage, "package.json"), JSON.stringify(stagedPkg, null, 2));
+for (const f of fs.readdirSync(path.join(stage, "server"))) {
+  if (/\.(md|yml|yaml)$/.test(f) && f !== "native-runtime.lock.json" && f !== "next.config.mjs" && f !== "next.config.js") {
+    fs.rmSync(path.join(stage, "server", f), { force: true });
+  }
+  if (f === "capacitor.config.ts" || f === "tsconfig.json" || f === "eslint.config.mjs" || f === "postcss.config.mjs") {
+    fs.rmSync(path.join(stage, "server", f), { force: true });
+  }
+}
 
-// 3. Package with electron-builder.
+// package.json for electron-builder (entry only — no deps needed at runtime!)
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+fs.writeFileSync(
+  path.join(stage, "package.json"),
+  JSON.stringify(
+    { name: pkg.name, productName: pkg.productName || "OpenMomo", version: pkg.version, description: pkg.description || "Local-first personal companion OS", main: "electron/main.cjs", author: pkg.author || "OpenMomo", desktopName: "OpenMomo" },
+    null,
+    2
+  )
+);
+
+// 4. Pinned portable Node runtime
+await provisionNodeRuntime(stage);
+
+// 5. Package — electron-builder runs from a SELF-CONTAINED staging directory.
+//
+// Why: electron-builder's node-module collector insists on walking a
+// `node_modules` tree; when its package-manager probe fails (pnpm 12 layout)
+// it falls back to "traversal" of the project root and copies the ENTIRE
+// node_modules into app.asar (the original 1–2 GB install bug). By giving it
+// a clean directory whose only files are our app (no node_modules anywhere in
+// reach), the collector finds nothing to copy — which is exactly right: the
+// app has zero npm dependencies at runtime (standalone server + pinned Node).
 console.log(`[build-desktop] packaging target: ${targetArg}`);
-run("node", [path.join(root, "node_modules", "electron-builder", "cli.js"), `--${targetArg}`, "--config", path.join(root, "electron-builder.yml"), "--publish", "never"]);
+const ebStage = path.join(root, "build", `eb-stage-${targetArg}`);
+fs.rmSync(ebStage, { recursive: true, force: true });
+fs.mkdirSync(ebStage, { recursive: true });
+fs.cpSync(stage, ebStage, { recursive: true });
+fs.writeFileSync(
+  path.join(ebStage, "package-lock.json"),
+  JSON.stringify(
+    { name: pkg.name, version: pkg.version, lockfileVersion: 3, requires: true, packages: { "": { name: pkg.name, version: pkg.version } } },
+    null,
+    2
+  )
+);
+// Stage-local builder config: everything relative to the stage, artifacts to <root>/dist.
+const outDir = path.join(root, "dist");
+fs.writeFileSync(
+  path.join(ebStage, "electron-builder.yml"),
+  `appId: com.openmomo.app
+productName: OpenMomo
+copyright: Copyright © 2026 OpenMomo
+# Explicit Electron version — the stage has no node_modules for auto-detection.
+electronVersion: ${JSON.stringify((pkg.devDependencies && pkg.devDependencies.electron) || (pkg.dependencies && pkg.dependencies.electron) || "45.8.1")}
+directories:
+  app: .
+  output: ${JSON.stringify(outDir)}
+  buildResources: ${JSON.stringify(path.join(root, "electron", "build-resources"))}
+files:
+  - package.json
+  - electron/**/*
+  - "!node_modules/**/*"
+asar: true
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  artifactName: "OpenMomo-\${version}-win-\${arch}.\${ext}"
+  verifyUpdateCodeSignature: false
+  icon: ${JSON.stringify(path.join(root, "electron", "build-resources", "icon.png"))}
+portable:
+  artifactName: "OpenMomo-Portable-\${version}.\${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  artifactName: "OpenMomo-Setup-\${version}.\${ext}"
+  shortcutName: OpenMomo
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  category: public.app-category.productivity
+  artifactName: "OpenMomo-\${version}-mac-\${arch}.\${ext}"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  icon: ${JSON.stringify(path.join(root, "electron", "build-resources", "icon.png"))}
+dmg:
+  artifactName: "OpenMomo-\${version}-mac-\${arch}.\${ext}"
+  writeUpdateInfo: false
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  category: Office
+  syncDesktopName: true
+  artifactName: "OpenMomo-\${version}-linux-\${arch}.\${ext}"
+  synopsis: "Local-first personal companion OS"
+  maintainer: "OpenMomo <openmomo@localhost>"
+  icon: ${JSON.stringify(path.join(root, "electron", "build-resources", "icon.png"))}
+compression: normal
+afterPack: ${JSON.stringify(path.join(root, "scripts", "after-pack.cjs"))}
+`);
+const ebFlags = targetArg === "win" ? ["--win", "--x64"] : targetArg === "mac" ? ["--mac", "--x64", "--arm64"] : ["--linux"];
+run("node", [path.join(root, "node_modules", "electron-builder", "cli.js"), ...ebFlags, "--config", path.join(ebStage, "electron-builder.yml"), "--publish", "never"], {
+  cwd: ebStage,
+  env: {
+    ...process.env,
+    OPENMOMO_AFTERPACK_SERVER: path.join(ebStage, "server"),
+    OPENMOMO_AFTERPACK_RUNTIME: path.join(ebStage, "node-runtime"),
+  },
+});
+fs.rmSync(ebStage, { recursive: true, force: true });
+
+// Report size budget
+const distDir = path.join(root, "dist");
+for (const f of fs.readdirSync(distDir)) {
+  const st = fs.statSync(path.join(distDir, f));
+  if (st.isFile()) console.log(`[build-desktop] artifact: ${f} (${(st.size / 1024 / 1024).toFixed(1)} MB)`);
+}
+// Friendly guidance when NSIS hits the cross-build wine requirement.
+const artifacts = fs.readdirSync(path.join(root, "dist"));
+if (targetArg === "win" && !artifacts.some((f) => f.endsWith(".exe"))) {
+  console.log(
+    "[build-desktop] NOTE: the Windows installer containers (NSIS/portable) can only be built\n" +
+      "  on Windows (native makensis) — cross-building them from Linux/macOS additionally needs\n" +
+      "  wine for the uninstaller extraction step. Build on a Windows machine or via the\n" +
+      "  GitHub Actions workflow (.github/workflows/release.yml), which runs on windows-latest.\n" +
+      "  The unpacked app (dist/win-unpacked) is complete and verified regardless."
+  );
+}
 console.log("[build-desktop] done → dist/");

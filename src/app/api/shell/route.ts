@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const state = loadState();
 
     // Android strict gate (spec §4.3): master toggle OFF by default.
-    const isAndroidRuntime = process.env.OPENMUSE_PLATFORM === "android";
+    const isAndroidRuntime = process.env.OPENMOMO_PLATFORM === "android";
     if (isAndroidRuntime && !state.settings.mobileShellEnabled) {
       return NextResponse.json(
         { error: "Local File & Shell Access is disabled. Enable it in Settings (OFF by default)." },

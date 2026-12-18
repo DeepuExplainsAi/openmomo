@@ -14,7 +14,7 @@ def sherpaVersion = "2.0.4"
 def sherpaUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${sherpaVersion}/sherpa-onnx-v${sherpaVersion}-android.tar.bz2"
 def sherpaSha256 = "f173fd0253aba5a2258816a72dc2789e34f9a7ac27d29994e347adb9bdfe7305"
 
-def cacheDir = new File(rootProject.projectDir, "../node_modules/.cache/openmuse-voice-engine")
+def cacheDir = new File(rootProject.projectDir, "../node_modules/.cache/openmomo-voice-engine")
 def archive = new File(cacheDir, "sherpa-onnx-v${sherpaVersion}-android.tar.bz2")
 def jniOut = new File(project.projectDir, "src/main/jniLibs")
 
@@ -23,7 +23,7 @@ tasks.register("provisionVoiceEngine") {
     doLast {
         cacheDir.mkdirs()
         if (!archive.exists()) {
-            println("[openmuse] downloading ${sherpaUrl}")
+            println("[openmomo] downloading ${sherpaUrl}")
             new URL(sherpaUrl).withInputStream { input ->
                 archive.withOutputStream { it << input }
             }
@@ -37,11 +37,11 @@ tasks.register("provisionVoiceEngine") {
         def actual = digest.digest().collect { String.format("%02x", it) }.join("")
         if (actual != sherpaSha256) {
             throw new GradleException(
-                "[openmuse] VERIFICATION FAILED for ${archive.name}: expected SHA-256 ${sherpaSha256}, got ${actual}. " +
+                "[openmomo] VERIFICATION FAILED for ${archive.name}: expected SHA-256 ${sherpaSha256}, got ${actual}. " +
                 "Refusing to install an unverified native artifact (spec §6.6)."
             )
         }
-        println("[openmuse] voice engine verified (${actual.take(12)}…)")
+        println("[openmomo] voice engine verified (${actual.take(12)}…)")
         if (!new File(jniOut, "arm64-v8a/libsherpa-onnx-jni.so").exists()) {
             jniOut.mkdirs()
             project.copy {
@@ -52,7 +52,7 @@ tasks.register("provisionVoiceEngine") {
                 eachFile { fcd -> fcd.path = fcd.path.replaceFirst("^jniLibs/", "") }
                 includeEmptyDirs = false
             }
-            println("[openmuse] JNI libraries installed into ${jniOut}")
+            println("[openmomo] JNI libraries installed into ${jniOut}")
         }
     }
 }

@@ -92,7 +92,7 @@ export function getStorageUsage(): StorageUsage {
     softBudgetBytes: SOFT_CAP_BYTES,
     byDir,
     blobCount: blobs.count,
-    dbBytes: byDir["openmuse.db"] || 0,
+    dbBytes: byDir["openmomo.db"] || 0,
     excludedBytes: excluded,
   };
 }

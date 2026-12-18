@@ -38,10 +38,10 @@ export async function GET(req: Request) {
         });
       });
       saveState(loadState());
-      return htmlPage("Connected ✓", `${escapeHtml(slug)} is now linked. You can close this window and return to OpenMuse.`);
+      return htmlPage("Connected ✓", `${escapeHtml(slug)} is now linked. You can close this window and return to OpenMomo.`);
     }
 
-    return htmlPage("OpenMuse local OAuth callback", "Waiting for a provider redirect… Start a connection from Settings → Connectors.");
+    return htmlPage("OpenMomo local OAuth callback", "Waiting for a provider redirect… Start a connection from Settings → Connectors.");
   } catch (err) {
     return htmlPage("Callback error", escapeHtml(sanitizeErrorMessage(err)));
   }
@@ -51,7 +51,7 @@ function htmlPage(title: string, body: string): Response {
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · OpenMuse</title>
+<title>${title} · OpenMomo</title>
 <style>
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0b10;color:#e8e8ef;font-family:system-ui,sans-serif}
   .card{max-width:420px;padding:32px;border-radius:16px;background:#14141c;border:1px solid rgba(255,255,255,.08);text-align:center}

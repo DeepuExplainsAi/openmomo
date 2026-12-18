@@ -72,7 +72,7 @@ export function SettingsView({
   // --- Offline voice (spec §4.2) ---
   const [voicePacks, setVoicePacks] = useState<VoicePackStatus[]>(integrations.voice.packs);
   const [voiceEngines, setVoiceEngines] = useState<{ id: string; installed: boolean }[]>([]);
-  const [ttsTestText, setTtsTestText] = useState("Hey — this is your OpenMuse companion, running fully offline on local ONNX voice.");
+  const [ttsTestText, setTtsTestText] = useState("Hey — this is your OpenMomo companion, running fully offline on local ONNX voice.");
 
   // --- Tools (spec §2, §4.1, §4.3) ---
   const [mcpServers, setMcpServers] = useState<{ id: string; name: string; running: boolean; toolCount: number; isolated?: boolean; lastError?: string }[]>([]);
@@ -388,16 +388,16 @@ export function SettingsView({
   const fmtMb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
   return (
-    <div className="flex h-full min-w-0 flex-1 bg-[#181819]">
-      {/* Settings Sidebar */}
-      <div className="flex h-full w-[224px] shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-[#2B2B2D] px-3.5 pt-[22px]">
-        <span className="px-2.5 pb-3 text-[18px] font-semibold text-white">Settings</span>
+    <div className="flex h-full min-w-0 flex-1 flex-col bg-[#181819] md:flex-row">
+      {/* Settings Sidebar — desktop 224px column; mobile horizontal tab strip */}
+      <div className="flex w-full shrink-0 flex-row gap-1.5 overflow-x-auto border-b border-[#2B2B2D] px-3 py-2 md:h-full md:w-[224px] md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-3.5 md:pt-[22px]">
+        <span className="hidden px-2.5 pb-3 text-[18px] font-semibold text-white md:block">Settings</span>
         {navItems.map((n) => (
           <button
             key={n.id}
             type="button"
             onClick={() => setTab(n.id)}
-            className={`flex h-[36px] w-full items-center rounded-[10px] px-2.5 text-left text-[14px] cursor-pointer ${
+            className={`flex h-[36px] w-full shrink-0 items-center whitespace-nowrap rounded-[10px] px-2.5 text-left text-[14px] cursor-pointer ${
               tab === n.id ? "bg-[#262627] font-medium text-white" : "text-[#D4D4D8] hover:bg-[#222224]"
             }`}
           >
@@ -405,7 +405,7 @@ export function SettingsView({
           </button>
         ))}
 
-        <div className="mt-4 border-t border-[#2B2B2D] pt-4">
+        <div className="mt-4 hidden border-t border-[#2B2B2D] pt-4 md:block">
           <span className="px-2.5 text-[11px] font-semibold tracking-[0.06em] text-[#6E7176]">LOCAL WORKSPACE</span>
           <div className="mt-2 flex flex-col gap-1">
             {(["soul", "memory", "heartbeat"] as const).map((k) => (
@@ -424,7 +424,7 @@ export function SettingsView({
       </div>
 
       {/* Main Settings Canvas */}
-      <div className="flex h-full min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-12 py-8">
+      <div className="flex h-full min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-5 md:px-12 md:py-8">
         {toast && (
           <div className="rounded-[12px] border border-[#50AE3D]/40 bg-[#1B2B1D] px-4 py-2.5 text-[13px] text-[#95E883]">{toast}</div>
         )}

@@ -1,8 +1,8 @@
 {
-  "name": "openmuse",
+  "name": "openmomo",
   "version": "1.0.0",
   "private": true,
-  "description": "OpenMuse \u2014 proprietary local-first personal companion OS: zero-cloud-dependency Desktop (Electron) + Android (Capacitor) application with unified providers, offline voice, local shell, MCP tools, and SQLite low-storage engine.",
+  "description": "OpenMomo \u2014 proprietary local-first personal companion OS: zero-cloud-dependency Desktop (Electron) + Android (Capacitor) application with unified providers, offline voice, local shell, MCP tools, and SQLite low-storage engine.",
   "engines": {
     "node": ">=22.22.3",
     "pnpm": ">=12"
@@ -56,5 +56,6 @@
     "electron-builder": "26.18.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2"
-  }
+  },
+  "productName": "OpenMomo"
 }

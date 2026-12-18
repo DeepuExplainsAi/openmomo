@@ -1,7 +1,7 @@
 # Manual build button (spec §7 Phase 7) — Android installable .apk.
 # Run from the Actions tab → "Build Android APK (manual)" → Run workflow.
-# Produces: OpenMuse.apk (debug-signed, directly installable) and
-#           OpenMuse-release-unsigned.apk (for your own release signing).
+# Produces: OpenMomo.apk (debug-signed, directly installable) and
+#           OpenMomo-release-unsigned.apk (for your own release signing).
 name: Build Android APK (manual)
 
 on:
@@ -66,15 +66,15 @@ jobs:
 
       - name: Rename artifacts
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk OpenMuse.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk OpenMuse-release-unsigned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk OpenMomo.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk OpenMomo-release-unsigned.apk
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: openmuse-android-apk
+          name: openmomo-android-apk
           path: |
-            OpenMuse.apk
-            OpenMuse-release-unsigned.apk
+            OpenMomo.apk
+            OpenMomo-release-unsigned.apk
           if-no-files-found: error
           retention-days: 30

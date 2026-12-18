@@ -64,7 +64,7 @@ export async function POST(req: Request) {
         radar?: SpaceItem["radar"];
       }>(
         state,
-        `Update this OpenMuse Space JSON based on the user's goals and instructions. Return JSON with optional arrays: kpis (3 items), needsInput (3 items), radar (3 items).`,
+        `Update this OpenMomo Space JSON based on the user's goals and instructions. Return JSON with optional arrays: kpis (3 items), needsInput (3 items), radar (3 items).`,
         `Space: ${sp.name}\nInstruction: ${body.prompt || sp.prompt}\nOpen Goals:\n${state.goals
           .filter((g) => !g.completed)
           .map((g) => `- ${g.title}: ${g.description}`)

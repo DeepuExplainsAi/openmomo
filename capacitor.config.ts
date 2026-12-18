@@ -7,8 +7,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * directly on the device through the in-process bridge (src/core/mobile).
  */
 const config: CapacitorConfig = {
-  appId: "com.openmuse.app",
-  appName: "OpenMuse",
+  appId: "com.openmomo.app",
+  appName: "OpenMomo",
   webDir: "out",
   backgroundColor: "#181819",
   android: {

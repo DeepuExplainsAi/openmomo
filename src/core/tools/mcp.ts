@@ -166,7 +166,7 @@ export async function startMcpServer(id: string, opts?: { browserUrl?: string })
     await rpc(srv, "initialize", {
       protocolVersion: "2024-11-05",
       capabilities: {},
-      clientInfo: { name: "openmuse", version: "1.0.0" },
+      clientInfo: { name: "openmomo", version: "1.0.0" },
     });
     srv.initialized = true;
     const toolsRes = (await rpc(srv, "tools/list", {})) as { tools?: { name: string; description?: string }[] };

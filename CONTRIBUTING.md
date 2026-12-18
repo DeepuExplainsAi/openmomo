@@ -1,11 +1,11 @@
-# Contributing to OpenMuse
+# Contributing to OpenMomo
 
-OpenMuse is an early-stage, UI-first open-source prototype. **The UI shell and component architecture are the most complete part today; the agent runtime, connectors, voice loop, and persistence layer all need real engineering work.** Forks and pull requests are welcome.
+OpenMomo is an early-stage, UI-first open-source prototype. **The UI shell and component architecture are the most complete part today; the agent runtime, connectors, voice loop, and persistence layer all need real engineering work.** Forks and pull requests are welcome.
 
 ## Where Contributions Help Most
 
 1. **Real Persistence & Multi-Session Storage**
-   - Replace the single-file JSON store (`src/lib/store.ts` -> `data/openmuse-state.json`) with SQLite, Postgres, or a proper event-sourced store with locking and migrations.
+   - Replace the single-file JSON store (`src/lib/store.ts` -> `data/openmomo-state.json`) with SQLite, Postgres, or a proper event-sourced store with locking and migrations.
 2. **Real-Time Streaming Chat & Tool Loops**
    - Convert `POST /api/chat` from single-shot request/response into SSE/WebSocket streaming with multi-step tool loops, cancellation, and resilient error recovery.
 3. **Production OpenClaw + Orgo Orchestration**
@@ -29,5 +29,5 @@ pnpm dev
 
 Before opening a PR:
 - Run `pnpm test`, `pnpm typecheck`, and `pnpm build`.
-- Never commit `.env.local`, `data/openmuse-state.json`, `data/workspace/*.md`, `data/podcasts/*.mp3`, or third-party copyrighted assets.
+- Never commit `.env.local`, `data/openmomo-state.json`, `data/workspace/*.md`, `data/podcasts/*.mp3`, or third-party copyrighted assets.
 - Keep `src/middleware.ts` and `src/lib/security.ts` protections intact for any new `/api/*` routes.

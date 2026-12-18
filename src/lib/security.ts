@@ -31,7 +31,7 @@ export function isLoopbackHostname(hostname: string): boolean {
 
 export function getAllowedHosts(): Set<string> {
   const allowed = new Set<string>(LOOPBACK_HOSTS);
-  const extra = process.env.OPENMUSE_ALLOWED_HOSTS || "";
+  const extra = process.env.OPENMOMO_ALLOWED_HOSTS || "";
   for (const part of extra.split(",")) {
     const h = extractHostname(part);
     if (h) allowed.add(h);
@@ -48,7 +48,7 @@ function isBlockedIpv4(ip: string): boolean {
   // 0.0.0.0/8 (unspecified), 169.254.0.0/16 (link-local / cloud metadata), 100.64.0.0/10 (CGNAT)
   if (a === 0) return true;
   if (a === 169 && b === 254) return true;
-  if (process.env.OPENMUSE_ALLOW_PRIVATE_URLS !== "true") {
+  if (process.env.OPENMOMO_ALLOW_PRIVATE_URLS !== "true") {
     // 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
     if (a === 10) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;
@@ -116,7 +116,7 @@ export function validateExternalUrl(
     }
   }
   if (unbracketed.startsWith("fe80:") || unbracketed.startsWith("fc") || unbracketed.startsWith("fd")) {
-    if (process.env.OPENMUSE_ALLOW_PRIVATE_URLS !== "true" || unbracketed.startsWith("fe80:") || unbracketed === "fd00:ec2::254") {
+    if (process.env.OPENMOMO_ALLOW_PRIVATE_URLS !== "true" || unbracketed.startsWith("fe80:") || unbracketed === "fd00:ec2::254") {
       throw new Error(`${label} points to a blocked link-local or private IPv6 address.`);
     }
   }

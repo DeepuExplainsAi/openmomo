@@ -49,7 +49,7 @@ export async function GET(req: Request) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
-    <title>OpenMuse — Personal Podcasts</title>
+    <title>OpenMomo — Personal Podcasts</title>
     <link>${escXml(origin)}</link>
     <description>Personal AI daily podcasts hosted by ${escXml(state.companion.name)} and Alex, powered by fully local offline voice synthesis.</description>
     <language>en-us</language>

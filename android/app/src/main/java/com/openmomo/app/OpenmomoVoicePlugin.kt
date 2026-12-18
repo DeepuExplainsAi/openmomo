@@ -1,4 +1,4 @@
-package com.openmuse.app
+package com.openmomo.app
 
 import android.util.Base64
 import com.getcapacitor.JSArray
@@ -13,15 +13,15 @@ import com.k2fsa.sherpa.onnx.getOfflineTtsConfig
 import java.io.File
 
 /**
- * OpenmuseVoice — Sherpa-ONNX native voice plugin (spec §6.3).
+ * OpenmomoVoice — Sherpa-ONNX native voice plugin (spec §6.3).
  *
  * Runs fully on-device; no audio or text ever leaves the phone (spec §6.4).
  * Models are installed under filesDir/models/<packId>/ by the Settings voice
- * manager; this plugin exposes the JS interface `OpenmuseVoice` consumed by
+ * manager; this plugin exposes the JS interface `OpenmomoVoice` consumed by
  * src/core/mobile/adapters.ts.
  */
-@CapacitorPlugin(name = "OpenmuseVoice")
-class OpenmuseVoicePlugin : Plugin() {
+@CapacitorPlugin(name = "OpenmomoVoice")
+class OpenmomoVoicePlugin : Plugin() {
 
     private var tts: OfflineTts? = null
     private var ttsPack: String = ""
@@ -69,7 +69,7 @@ class OpenmuseVoicePlugin : Plugin() {
                 call.reject("engine_missing: STT pack '$packId' is not installed")
                 return
             }
-            val tmp = File.createTempFile("openmuse-stt", ".wav", context.cacheDir)
+            val tmp = File.createTempFile("openmomo-stt", ".wav", context.cacheDir)
             tmp.writeBytes(Base64.decode(audioBase64, Base64.DEFAULT))
             val samples = WaveReader.readWaveFromFile(tmp.absolutePath)
             tmp.delete()

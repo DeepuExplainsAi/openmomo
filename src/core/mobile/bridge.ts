@@ -38,7 +38,7 @@ interface MobileMessage {
   viaVoice?: boolean;
 }
 
-const STATE_KEY = "openmuse.mobile.state.v1";
+const STATE_KEY = "openmomo.mobile.state.v1";
 
 function defaultMobileState(): MobileState {
   return {
@@ -102,7 +102,7 @@ interface ProviderRecord {
 
 function readProviders(): ProviderRecord[] {
   try {
-    return JSON.parse(localStorage.getItem("openmuse.mobile.providers") || "[]") as ProviderRecord[];
+    return JSON.parse(localStorage.getItem("openmomo.mobile.providers") || "[]") as ProviderRecord[];
   } catch {
     return [];
   }
@@ -252,7 +252,7 @@ async function dynamicHandler(pathname: string, req: Request): Promise<Response>
           mobileEnabled: Boolean(state.settings.mobileShellEnabled),
           workspaceDir: "app-storage://workspace",
         },
-        composio: { configured: false, entityId: "openmuse-user" },
+        composio: { configured: false, entityId: "openmomo-user" },
         agentmail: { configured: false, inboxId: "" },
       },
     });

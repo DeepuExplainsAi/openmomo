@@ -1,9 +1,14 @@
-# electron-builder configuration (spec §3.1 — Windows .exe / macOS .dmg / Linux AppImage).
-# The staged app directory (scripts/build-desktop.mjs) contains:
-#   package.json (prod deps) · node_modules/ (pnpm deploy) · server/ (Next standalone) · electron/
-appId: com.openmuse.app
-productName: OpenMuse
-copyright: Copyright © 2026 OpenMuse
+# electron-builder configuration — OpenMomo (root-cause hardened, slim).
+#
+# The staged app dir (scripts/build-desktop.mjs) contains ONLY:
+#   package.json (entry metadata) · electron/ · server/ (Next standalone,
+#   self-contained) · node-runtime/ (pinned portable Node, SHA-256 verified).
+# There is NO node_modules — nothing to rebuild — so installer builds cannot
+# fail on native-module compilation and the install stays within the
+# 200–300 MB budget (spec §5).
+appId: com.openmomo.app
+productName: OpenMomo
+copyright: Copyright © 2026 OpenMomo
 
 directories:
   app: build/electron-app
@@ -13,23 +18,21 @@ directories:
 files:
   - package.json
   - electron/**/*
-  - node_modules/**/*
+  # NEVER ship the project's node_modules — the app runs from the standalone
+  # server + pinned node runtime in extraResources.
+  - "!node_modules/**/*"
 
-# Next standalone server must live on disk (utilityProcess cannot run from inside asar):
-# lands at <resources>/server/server.js, which electron/main.cjs resolves first.
+# Everything that must exist as real files on disk lives in extraResources:
 extraResources:
   - from: build/electron-app/server
     to: server
     filter: ["**/*"]
+  - from: build/electron-app/node-runtime
+    to: node-runtime
+    filter: ["**/*"]
 
 asar: true
-asarUnpack:
-  - "**/*.node"
-  - "node_modules/sherpa-onnx-node/**"
-  - "node_modules/onnxruntime-node/**"
-  - "node_modules/sharp/**"
-
-npmRebuild: true
+npmRebuild: false
 
 win:
   target:
@@ -37,49 +40,43 @@ win:
       arch: [x64]
     - target: portable
       arch: [x64]
-    - target: zip
-      arch: [x64]
-  artifactName: "OpenMuse-${version}-win-${arch}.${ext}"
+  artifactName: "OpenMomo-${version}-win-${arch}.${ext}"
   verifyUpdateCodeSignature: false
+  icon: electron/build-resources/icon.png
 
 portable:
-  artifactName: "OpenMuse-Portable-${version}.${ext}"
+  artifactName: "OpenMomo-Portable-${version}.${ext}"
 
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
   deleteAppDataOnUninstall: false
-  artifactName: "OpenMuse-Setup-${version}.${ext}"
+  artifactName: "OpenMomo-Setup-${version}.${ext}"
+  shortcutName: OpenMomo
 
 mac:
   target:
     - target: dmg
       arch: [x64, arm64]
-    - target: zip
-      arch: [x64, arm64]
   category: public.app-category.productivity
-  artifactName: "OpenMuse-${version}-mac-${arch}.${ext}"
+  artifactName: "OpenMomo-${version}-mac-${arch}.${ext}"
   hardenedRuntime: false
   gatekeeperAssess: false
+  icon: electron/build-resources/icon.png
 
 dmg:
-  artifactName: "OpenMuse-${version}-${arch}.${ext}"
+  artifactName: "OpenMomo-${version}-mac-${arch}.${ext}"
   writeUpdateInfo: false
 
 linux:
   target:
     - target: AppImage
       arch: [x64]
-    - target: deb
-      arch: [x64]
-    - target: rpm
-      arch: [x64]
-    - target: tar.gz
-      arch: [x64]
   category: Office
-  artifactName: "OpenMuse-${version}-linux-${arch}.${ext}"
+  artifactName: "OpenMomo-${version}-linux-${arch}.${ext}"
   synopsis: "Local-first personal companion OS"
-  maintainer: "OpenMuse <openmuse@localhost>"
+  maintainer: "OpenMomo <openmomo@localhost>"
+  icon: electron/build-resources/icon.png
 
 compression: normal

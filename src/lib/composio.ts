@@ -13,7 +13,7 @@ export interface ConnectorCatalogItem {
   liveFromComposio: boolean;
 }
 
-export const OPENMUSE_CONNECTORS = [
+export const OPENMOMO_CONNECTORS = [
   {
     slug: "notion",
     name: "Notion",
@@ -74,12 +74,12 @@ export async function listComposioConnectors(
   settings: RuntimeSettings
 ): Promise<{ live: boolean; connectors: ConnectorCatalogItem[]; error?: string }> {
   const client = getComposioClient();
-  const userId = settings.composioEntityId || process.env.COMPOSIO_ENTITY_ID || "openmuse-user";
+  const userId = settings.composioEntityId || process.env.COMPOSIO_ENTITY_ID || "openmomo-user";
 
   if (!client) {
     return {
       live: false,
-      connectors: OPENMUSE_CONNECTORS.map((c) => ({
+      connectors: OPENMOMO_CONNECTORS.map((c) => ({
         slug: c.slug,
         name: c.name,
         description: c.description,
@@ -106,7 +106,7 @@ export async function listComposioConnectors(
 
     return {
       live: true,
-      connectors: OPENMUSE_CONNECTORS.map((c) => {
+      connectors: OPENMOMO_CONNECTORS.map((c) => {
         const hit = bySlug.get(c.slug);
         const isActive = hit?.status?.toUpperCase() === "ACTIVE";
         return {
@@ -126,7 +126,7 @@ export async function listComposioConnectors(
   } catch (err) {
     return {
       live: false,
-      connectors: OPENMUSE_CONNECTORS.map((c) => ({
+      connectors: OPENMOMO_CONNECTORS.map((c) => ({
         slug: c.slug,
         name: c.name,
         description: c.description,
@@ -148,14 +148,14 @@ export async function initiateComposioConnection(
   if (!client) {
     throw new Error("COMPOSIO_API_KEY is not configured. Add it in Settings -> Models & Connectors.");
   }
-  const userId = settings.composioEntityId || process.env.COMPOSIO_ENTITY_ID || "openmuse-user";
+  const userId = settings.composioEntityId || process.env.COMPOSIO_ENTITY_ID || "openmomo-user";
   const req = await client.toolkits.authorize(userId, toolkitSlug);
   const redirectUrl = req.redirectUrl || "";
   if (!redirectUrl) {
     throw new Error(`Composio did not return an OAuth redirect URL for ${toolkitSlug}.`);
   }
   // Spec §2: local OAuth callback landing page (desktop loopback / android deep link).
-  const base = process.env.OPENMUSE_PUBLIC_URL || "http://127.0.0.1:3000";
+  const base = process.env.OPENMOMO_PUBLIC_URL || "http://127.0.0.1:3000";
   const localCallbackUrl = `${base}/api/composio/callback?toolkit=${encodeURIComponent(toolkitSlug)}`;
   return { redirectUrl, connectionId: req.id, localCallbackUrl };
 }
@@ -166,7 +166,7 @@ export async function executeComposioAction(
   args: Record<string, unknown>
 ): Promise<{ live: boolean; output: unknown }> {
   const client = getComposioClient();
-  const userId = settings.composioEntityId || process.env.COMPOSIO_ENTITY_ID || "openmuse-user";
+  const userId = settings.composioEntityId || process.env.COMPOSIO_ENTITY_ID || "openmomo-user";
   if (!client) {
     return {
       live: false,

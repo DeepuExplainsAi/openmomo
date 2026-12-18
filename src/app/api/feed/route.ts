@@ -35,7 +35,7 @@ export async function POST(req: Request) {
         { title: string; linkLabel: string; bodyAfterLink: string; codeSnippet?: string }[]
       >(
         state,
-        `You curate a crisp, zero-clickbait AI & builder news feed for OpenMuse. Return a JSON array of 2 fresh items with keys: title, linkLabel, bodyAfterLink, and optional codeSnippet.`,
+        `You curate a crisp, zero-clickbait AI & builder news feed for OpenMomo. Return a JSON array of 2 fresh items with keys: title, linkLabel, bodyAfterLink, and optional codeSnippet.`,
         `Feed prompt: ${state.settings.feedPrompt}\nUser memory context:\n${ws.memory}`
       );
 

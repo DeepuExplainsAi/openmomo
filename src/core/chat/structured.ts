@@ -2,11 +2,11 @@
  * Structured-JSON generation helper (used by feed / ideas / podcasts / spaces).
  * Provider-agnostic: resolves through the unified ProviderManager (spec §3).
  */
-import type { OpenMuseState } from "@/lib/types";
+import type { OpenMomoState } from "@/lib/types";
 import { resolveChatConfig, createChatClient } from "@/core/providers/provider-manager";
 
 export async function generateStructuredJson<T>(
-  state: OpenMuseState,
+  state: OpenMomoState,
   systemPrompt: string,
   userPrompt: string
 ): Promise<T | null> {

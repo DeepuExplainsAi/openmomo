@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// OpenMuse local-first type system (post-migration).
+// OpenMomo local-first type system (post-migration).
 // ---------------------------------------------------------------------------
 
 export type NavView =
@@ -341,7 +341,7 @@ export interface IntegrationStatus {
   storage: { bytesUsed: number; budgetBytes: number; blobs: number };
 }
 
-export interface OpenMuseState {
+export interface OpenMomoState {
   companion: CompanionProfile;
   settings: RuntimeSettings;
   threads: ChatThread[];

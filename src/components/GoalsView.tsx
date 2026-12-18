@@ -70,7 +70,7 @@ export function GoalsView({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Goal title (e.g., Launch OpenMuse v1)"
+                placeholder="Goal title (e.g., Launch OpenMomo v1)"
                 autoFocus
                 className="rounded-[10px] bg-[#323232] px-3 py-2 text-[14px] text-white placeholder-[#8C8E92] outline-none"
               />

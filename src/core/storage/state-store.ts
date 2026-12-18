@@ -1,7 +1,7 @@
 /**
  * State persistence over SQLite (spec §5.1) — drop-in replacement for the
- * legacy `data/openmuse-state.json` flat file. Keeps the exact object shape
- * the UI consumes (OpenMuseState) while persisting to normalized tables.
+ * legacy `data/openmomo-state.json` flat file. Keeps the exact object shape
+ * the UI consumes (OpenMomoState) while persisting to normalized tables.
  */
 import type {
   ApprovalHistoryItem,
@@ -14,7 +14,7 @@ import type {
   IdeaItem,
   IntegrationStatus,
   MediaAssetItem,
-  OpenMuseState,
+  OpenMomoState,
   PodcastEpisode,
   RuntimeSettings,
   ScheduledTask,
@@ -70,13 +70,13 @@ function sectionSet(db: LocalDatabase, name: string, value: unknown): void {
  * Clean from-scratch initial state — zero pre-populated personal data.
  * (Spec §2: no Orgo; spec §4.2: no ElevenLabs — voice packs are local.)
  */
-export function createInitialState(): OpenMuseState {
+export function createInitialState(): OpenMomoState {
   return {
     companion: {
       name: "Muse",
       vibe: "Calm and steady",
       emoji: "✦",
-      avatarUrl: "/assets/design/companion-headshot.svg",
+      avatarUrl: "/momo-avatar.png",
       standingAvatarUrl: "/assets/design/companion-standing.svg",
       voiceId: "local-piper-en-us-amy",
       voiceName: "Local Voice (download in Settings)",
@@ -87,7 +87,7 @@ export function createInitialState(): OpenMuseState {
       llmModel: "",
       customBaseUrl: "",
       openclawGatewayUrl: process.env.OPENCLAW_GATEWAY_URL || "",
-      composioEntityId: process.env.COMPOSIO_ENTITY_ID || "openmuse-user",
+      composioEntityId: process.env.COMPOSIO_ENTITY_ID || "openmomo-user",
       composioAlwaysAllow: [],
       agentMailInboxId: process.env.AGENTMAIL_INBOX_ID || "",
       feedPrompt:
@@ -133,7 +133,7 @@ export function createInitialState(): OpenMuseState {
   };
 }
 
-export function loadState(db: LocalDatabase = getDb()): OpenMuseState {
+export function loadState(db: LocalDatabase = getDb()): OpenMomoState {
   initStore(db);
   const defaults = createInitialState();
 
@@ -365,7 +365,7 @@ function formatNextRun(ts: number | null): string {
   return `in ${Math.round(hrs / 24)} d`;
 }
 
-export function saveState(state: OpenMuseState, db: LocalDatabase = getDb()): OpenMuseState {
+export function saveState(state: OpenMomoState, db: LocalDatabase = getDb()): OpenMomoState {
   initStore(db);
   db.transaction(() => {
     sectionSet(db, "companion", state.companion);
@@ -553,14 +553,14 @@ export function saveState(state: OpenMuseState, db: LocalDatabase = getDb()): Op
   return state;
 }
 
-export function updateState(updater: (state: OpenMuseState) => void, db: LocalDatabase = getDb()): OpenMuseState {
+export function updateState(updater: (state: OpenMomoState) => void, db: LocalDatabase = getDb()): OpenMomoState {
   const state = loadState(db);
   updater(state);
   return saveState(state, db);
 }
 
 /** Live integration summary consumed by the Settings UI. */
-export function getIntegrationStatus(state: OpenMuseState, db: LocalDatabase = getDb()): IntegrationStatus {
+export function getIntegrationStatus(state: OpenMomoState, db: LocalDatabase = getDb()): IntegrationStatus {
   initStore(db);
   const providers = db.all<Record<string, unknown>>("SELECT * FROM providers ORDER BY created_at ASC").map((p) => ({
     id: String(p.id),
@@ -619,7 +619,7 @@ export function getIntegrationStatus(state: OpenMuseState, db: LocalDatabase = g
     models,
     subscription: { active: state.settings.activeSubscription, runtimes },
     localModels: [],
-    composio: { configured: Boolean(process.env.COMPOSIO_API_KEY), entityId: state.settings.composioEntityId || "openmuse-user" },
+    composio: { configured: Boolean(process.env.COMPOSIO_API_KEY), entityId: state.settings.composioEntityId || "openmomo-user" },
     agentmail: { configured: Boolean(process.env.AGENTMAIL_API_KEY), inboxId: state.settings.agentMailInboxId || "" },
     voice: {
       ttsReady: voicePacks.some((p) => p.kind === "tts" && p.installed),

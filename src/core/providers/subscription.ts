@@ -98,7 +98,7 @@ export async function exchangePastedCode(providerId: string, pastedCode: string)
       body: new URLSearchParams({
         grant_type: "authorization_code",
         code,
-        client_id: `openmuse-${provider.id}`,
+        client_id: `openmomo-${provider.id}`,
         redirect_uri: "app://composio/callback",
       }),
       signal: AbortSignal.timeout(20_000),

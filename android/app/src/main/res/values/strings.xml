@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">OpenMuse</string>
-    <string name="title_activity_main">OpenMuse</string>
-    <string name="package_name">com.openmuse.app</string>
-    <string name="custom_url_scheme">com.openmuse.app</string>
+    <string name="app_name">OpenMomo</string>
+    <string name="title_activity_main">OpenMomo</string>
+    <string name="package_name">com.openmomo.app</string>
+    <string name="custom_url_scheme">com.openmomo.app</string>
 </resources>

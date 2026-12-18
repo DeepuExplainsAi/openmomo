@@ -95,7 +95,7 @@ export function runLocalShell(command: string, opts?: { cwd?: string; timeoutMs?
         PATH: process.env.PATH || "/usr/bin:/bin",
         HOME: getAppDataDir(),
         LANG: process.env.LANG || "C.UTF-8",
-        OPENMUSE_SHELL: "1",
+        OPENMOMO_SHELL: "1",
       },
       stdio: ["ignore", "pipe", "pipe"],
     }) as ChildProcessByStdio<null, Readable, Readable>;

@@ -584,7 +584,7 @@ export function InviteShareModal({
   const [stripMemory, setStripMemory] = useState(true);
   const [copied, setCopied] = useState(false);
 
-  const shareLink = `openmuse.app/c/${companion.name.toLowerCase().replace(/\s+/g, "-")}-calm`;
+  const shareLink = `openmomo.app/c/${companion.name.toLowerCase().replace(/\s+/g, "-")}-calm`;
 
   return (
     <div

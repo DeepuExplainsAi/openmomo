@@ -1,4 +1,4 @@
-package com.openmuse.app;
+package com.openmomo.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -8,7 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(OpenmuseVoicePlugin.class);
+        registerPlugin(OpenmomoVoicePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

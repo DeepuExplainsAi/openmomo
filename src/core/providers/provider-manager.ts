@@ -104,7 +104,7 @@ export function resolveChatConfig(settings: RuntimeSettings): ResolvedChatConfig
 
   const extraHeaders: Record<string, string> | undefined =
     provider.id === "openrouter"
-      ? { "HTTP-Referer": "https://openmuse.local", "X-Title": "OpenMuse" }
+      ? { "HTTP-Referer": "https://openmomo.local", "X-Title": "OpenMomo" }
       : undefined;
 
   return {

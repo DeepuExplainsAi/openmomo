@@ -11,7 +11,7 @@ import type {
   LibrarySection,
   NavView,
   OpenClawWorkspaceFiles,
-  OpenMuseState,
+  OpenMomoState,
   PendingApproval,
   RuntimeSettings,
   ToolTrace,
@@ -36,18 +36,18 @@ import {
   WorkspaceEditorModal,
 } from "./Modals";
 
-interface OpenMuseAppProps {
-  initialState: OpenMuseState;
+interface OpenMomoAppProps {
+  initialState: OpenMomoState;
   initialWorkspace: OpenClawWorkspaceFiles;
   initialIntegrations: IntegrationStatus;
 }
 
-export function OpenMuseApp({
+export function OpenMomoApp({
   initialState,
   initialWorkspace,
   initialIntegrations,
-}: OpenMuseAppProps) {
-  const [state, setState] = useState<OpenMuseState>(initialState);
+}: OpenMomoAppProps) {
+  const [state, setState] = useState<OpenMomoState>(initialState);
   const [workspace, setWorkspace] = useState<OpenClawWorkspaceFiles>(initialWorkspace);
   const [integrations, setIntegrations] = useState<IntegrationStatus>(initialIntegrations);
 

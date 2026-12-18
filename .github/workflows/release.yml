@@ -67,8 +67,8 @@ jobs:
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease --no-daemon
       - run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk OpenMuse.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk OpenMuse-release-unsigned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk OpenMomo.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk OpenMomo-release-unsigned.apk
       - uses: actions/upload-artifact@v7
         with:
           name: android

@@ -106,7 +106,7 @@ test("email, voice ID, slug, host, and secure token helpers behave safely", () =
   assert.equal(validateVoiceId("JBFqnCBsd6RMkjVDRZzb"), "JBFqnCBsd6RMkjVDRZzb");
   assert.throws(() => validateVoiceId("../admin"));
 
-  assert.equal(validateSlugOrId("openmuse-agent-vm", "id"), "openmuse-agent-vm");
+  assert.equal(validateSlugOrId("openmomo-agent-vm", "id"), "openmomo-agent-vm");
   assert.throws(() => validateSlugOrId("bad;rm -rf /", "id"));
 
   assert.equal(extractHostname("localhost:3000"), "localhost");

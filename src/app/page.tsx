@@ -1,10 +1,10 @@
 import React from "react";
 import { getIntegrationStatus, loadState, readWorkspaceFiles } from "@/lib/store";
 import { ensureBackboneStarted } from "@/core/bootstrap";
-import { OpenMuseApp } from "@/components/OpenMuseApp";
+import { OpenMomoApp } from "@/components/OpenMomoApp";
 
 // The page shell is prerenderable (required by the Android static export).
-// Fresh state is fetched client-side on mount via /api/state (see OpenMuseApp),
+// Fresh state is fetched client-side on mount via /api/state (see OpenMomoApp),
 // so no force-dynamic is needed — and `output: export` stays compatible.
 
 export default function HomePage() {
@@ -16,7 +16,7 @@ export default function HomePage() {
   const integrations = getIntegrationStatus(state);
 
   return (
-    <OpenMuseApp
+    <OpenMomoApp
       initialState={state}
       initialWorkspace={workspace}
       initialIntegrations={integrations}

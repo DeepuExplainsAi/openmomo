@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { loadState, saveState } from "@/lib/store";
 import {
-  OPENMUSE_CONNECTORS,
+  OPENMOMO_CONNECTORS,
   executeComposioAction,
   initiateComposioConnection,
   listComposioConnectors,
 } from "@/lib/composio";
 import { sanitizeErrorMessage, validateSlugOrId } from "@/lib/security";
 
-const ALLOWED_TOOLKITS = new Set<string>(OPENMUSE_CONNECTORS.map((c) => c.slug));
+const ALLOWED_TOOLKITS = new Set<string>(OPENMOMO_CONNECTORS.map((c) => c.slug));
 const ALLOWED_POLICY_SLUGS = new Set<string>([...ALLOWED_TOOLKITS, "shell", "agentmail"]);
 
 export async function GET() {

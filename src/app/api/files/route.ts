@@ -11,7 +11,7 @@ import { sanitizeErrorMessage } from "@/lib/security";
 export async function GET(req: Request) {
   try {
     const state = loadState();
-    if (process.env.OPENMUSE_PLATFORM === "android" && !state.settings.mobileShellEnabled) {
+    if (process.env.OPENMOMO_PLATFORM === "android" && !state.settings.mobileShellEnabled) {
       return NextResponse.json({ error: "Local File & Shell Access is disabled (Settings)." }, { status: 403 });
     }
     const url = new URL(req.url);
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json()) as { action: "read" | "write"; path: string; content?: string };
     const state = loadState();
-    if (process.env.OPENMUSE_PLATFORM === "android" && !state.settings.mobileShellEnabled) {
+    if (process.env.OPENMOMO_PLATFORM === "android" && !state.settings.mobileShellEnabled) {
       return NextResponse.json({ error: "Local File & Shell Access is disabled (Settings)." }, { status: 403 });
     }
     if (body.action === "read") {

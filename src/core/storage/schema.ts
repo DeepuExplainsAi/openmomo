@@ -1,6 +1,6 @@
 /**
  * SQLite schema (spec §5.1) + one-shot migration from the legacy
- * `data/openmuse-state.json` flat file into normalized tables.
+ * `data/openmomo-state.json` flat file into normalized tables.
  *
  * Growth discipline:
  *  - high-volume collections (messages, activity, media, logs) live in tables
@@ -308,7 +308,7 @@ export function needsLegacyMigration(db: LocalDatabase, legacyPath: string): boo
 }
 
 /**
- * Imports the legacy `openmuse-state.json` (pre-SQLite builds) into tables.
+ * Imports the legacy `openmomo-state.json` (pre-SQLite builds) into tables.
  * Idempotent: records completion in meta.
  */
 export function migrateLegacyJson(db: LocalDatabase, legacyPath: string): boolean {
@@ -594,5 +594,5 @@ export function migrateLegacyJson(db: LocalDatabase, legacyPath: string): boolea
 }
 
 export function legacyJsonPath(): string {
-  return path.join(process.cwd(), "data", "openmuse-state.json");
+  return path.join(process.cwd(), "data", "openmomo-state.json");
 }
