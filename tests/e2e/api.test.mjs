@@ -178,13 +178,6 @@ test("providers: detect/save/get without live network calls", async () => {
   });
   assert.equal(bad.status, 400);
 });
-  assert.equal(detect.status, 200);
-  const detectData = await detect.json();
-  assert.equal(typeof detectData.ok, "boolean");
-  assert.ok(Array.isArray(detectData.models));
-  // Offline detection must still resolve the provider from the key prefix.
-  assert.equal(detectData.detection?.providerId, "openrouter");
-});
 
 test("janitor usage + sweep endpoints", async () => {
   const usage = await fetch(`${base}/api/janitor`);
