@@ -162,17 +162,21 @@ test("providers: detect/save/get without live network calls", async () => {
   assert.ok(Array.isArray(data.providers));
   assert.ok(Array.isArray(data.models), "FREE-first model catalog");
 
+  // Unknown key prefix + no explicit provider: rejected before any network call.
   const detect = await fetch(`${base}/api/providers`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "detect", apiKey: "sk-or-v1-e2e-not-a-real-key" }),
+    body: JSON.stringify({ action: "detect", apiKey: "not-a-known-prefix-e2e-key" }),
   });
-  assert.equal(detect.status, 200);
-  const detectData = await detect.json();
-  assert.equal(typeof detectData.ok, "boolean");
-  assert.ok(Array.isArray(detectData.models));
-  // Offline detection must still resolve the provider from the key prefix.
-  assert.equal(detectData.detection?.providerId, "openrouter");
+  assert.equal(detect.status, 400);
+  assert.match((await detect.json()).error, /provider/i);
+
+  const bad = await fetch(`${base}/api/providers`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "detect", provider: "Nope", apiKey: "sk-or-v1-e2e-not-a-real-key" }),
+  });
+  assert.equal(bad.status, 400);
 });
 
 test("janitor usage + sweep endpoints", async () => {

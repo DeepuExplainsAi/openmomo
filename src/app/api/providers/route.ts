@@ -10,8 +10,8 @@ export const revalidate = 0;
  *   GET                       → provider + model catalog for the picker
  */
 import { NextResponse } from "next/server";
-import { detectAndProbe } from "@/core/providers/detect";
-import { fetchLiveModels, saveProviderModels, listAllModels, toModelRecord, sortModelsFreeFirst } from "@/core/providers/models";
+import { guess, discover, providers } from "@/catalog";
+import { saveProviderModels, listAllModels, toModelRecord, sortModelsFreeFirst } from "@/core/providers/models";
 import { sealSecret, deleteSecret } from "@/core/providers/vault";
 import { upsertProvider, deleteProvider, listProviders, isProviderConfigured } from "@/core/providers/provider-manager";
 import { loadState, saveState } from "@/lib/store";
@@ -27,53 +27,20 @@ export async function POST(req: Request) {
     const body = (await req.json()) as {
       action: "detect" | "save" | "delete";
       apiKey?: string;
-      providerId?: string;
+      providerId?: string; provider?: string;
       name?: string;
       baseUrl?: string;
       model?: string;
     };
 
-    if (body.action === "detect") {
+    if (body.action === "detect" || body.action === "save") {
       const apiKey = String(body.apiKey || "").trim();
-      const result = await detectAndProbe(apiKey);
-      return NextResponse.json({
-        ok: result.ok,
-        detection: result.resolved,
-        models: result.modelIds.slice(0, 300),
-        error: result.error,
-      });
-    }
-
-    if (body.action === "save") {
-      const apiKey = String(body.apiKey || "").trim();
-      if (apiKey.length < 8) return NextResponse.json({ error: "API key is too short." }, { status: 400 });
-
-      // Live detection unless an explicit provider is passed.
-      let detection = null as null | { providerId: string; providerName: string; baseUrl: string };
-      let modelIds: string[] = [];
-      if (body.providerId && body.baseUrl) {
-        detection = { providerId: body.providerId, providerName: body.name || body.providerId, baseUrl: body.baseUrl };
-      } else {
-        const probe = await detectAndProbe(apiKey);
-        if (probe.resolved) {
-          detection = {
-            providerId: probe.resolved.providerId,
-            providerName: probe.resolved.providerName,
-            baseUrl: probe.resolved.baseUrl,
-          };
-          modelIds = probe.modelIds;
-        }
-      }
-      if (!detection) return NextResponse.json({ error: "Could not detect a provider for this key." }, { status: 400 });
-
-      if (!modelIds.length && detection.baseUrl) {
-        try {
-          modelIds = (await fetchLiveModels(detection.baseUrl, apiKey)).map((m) => m.id);
-        } catch {
-          modelIds = [];
-        }
-      }
-
+      const name = body.provider || guess(apiKey);
+      if (!name || !Object.hasOwn(providers,name) || !apiKey) return NextResponse.json({ error: "Select a provider and enter its key." }, {status:400});
+      const modelIds = await discover(name, apiKey);
+      const detection = {providerId: name.toLowerCase().replace(/ /g,'-')+'-'+crypto.randomUUID(), providerName:name, baseUrl:providers[name]};
+      if(body.action === "detect") return NextResponse.json({ok:true,detection,models:modelIds});
+      detection.providerName += ' · '+(body.name?.trim().slice(0,40)||detection.providerId.slice(-6));
       const sealed = sealSecret(apiKey);
       upsertProvider({
         id: detection.providerId,

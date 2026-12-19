@@ -15,6 +15,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
 
+app.commandLine.appendSwitch('disk-cache-size',String(96*1024*1024));
 const isMac = process.platform === "darwin";
 const isWin = process.platform === "win32";
 
@@ -289,6 +290,10 @@ if (!gotLock) {
   app.on("open-url", (_event, url) => handleDeepLink(url));
 
   app.whenReady().then(() => {
+    const ses = require('electron').session.defaultSession;
+    const trim = async () => { if (await ses.getCacheSize() > 100*1024*1024) await ses.clearCache(); };
+    void trim().catch(()=>{});
+    setInterval(()=>void trim().catch(()=>{}), 15*60*1000).unref();
     if (isMac) app.setAsDefaultProtocolClient("app");
     else app.setAsDefaultProtocolClient("app", process.execPath, [path.resolve(process.argv[1] || "")]);
     boot();
