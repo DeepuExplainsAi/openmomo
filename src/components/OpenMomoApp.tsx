@@ -77,11 +77,12 @@ export function OpenMomoApp({
   // Android static export — live data always comes from /api/state).
   useEffect(() => {
     // Android: route /api/* to the in-process native bridge (spec §6).
-    void import("@/core/mobile/bridge")
+    const bridgeReady = import("@/core/mobile/bridge")
       .then((m) => m.installMobileBridge())
       .catch(() => undefined);
     (async () => {
       try {
+        await bridgeReady;
         const res = await fetch("/api/state");
         if (!res.ok) return;
         const data = await res.json();

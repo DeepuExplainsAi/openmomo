@@ -56,7 +56,7 @@ export interface ChatThread {
   id: string;
   title: string;
   kind: "main" | "channel" | "side";
-  channelType?: "whatsapp" | "slack" | "agentmail";
+  channelType?: "whatsapp" | "slack" | "agentmail" | "momo";
   channelMeta?: string;
   sharedMemory?: boolean;
   updatedAt: string;

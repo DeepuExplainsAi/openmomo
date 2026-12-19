@@ -39,7 +39,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, runtime: status });
     }
     if (body.action === "login") {
-      return NextResponse.json(triggerNativeLogin(String(body.runtimeId || "")));
+      const origin = new URL(req.headers.get('origin') || 'https://invalid');
+      if(!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)||origin.host!==req.headers.get('host'))return NextResponse.json({error:'Sign in from the laptop app.'},{status:403});
+      return NextResponse.json(await triggerNativeLogin(String(body.runtimeId || "")));
     }
     if (body.action === "remove") {
       const status = listRuntimes().find((r) => r.id === body.runtimeId);

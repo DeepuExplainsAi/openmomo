@@ -93,7 +93,9 @@ function updateMobileState(updater: (s: MobileState) => void): MobileState {
 // Chat: direct provider streaming (OpenAI-compatible), no middle server.
 // ---------------------------------------------------------------------------
 
+import { guess, discover, providers as endpoints } from "@/catalog";
 interface ProviderRecord {
+  models?: string[];
   id: string;
   name: string;
   baseUrl: string;
@@ -111,7 +113,7 @@ function readProviders(): ProviderRecord[] {
 async function resolveMobileChatConfig(): Promise<{ baseUrl: string; apiKey: string; model: string } | null> {
   const state = readMobileState();
   const providers = readProviders();
-  const active = providers.find((p) => p.id === state.settings.llmProvider) || providers[0];
+  const active = providers.find((p) => p.id === state.settings.llmProvider);
   if (!active) return null;
   let apiKey = "";
   if (active.keyRef) {
@@ -236,6 +238,33 @@ async function runMobileChat(threadId: string, content: string, emit: Emit): Pro
 async function dynamicHandler(pathname: string, req: Request): Promise<Response> {
   const state = readMobileState();
 
+  const accounts = readProviders();
+  const models = accounts.flatMap(p => (p.models || []).map(modelId => ({ id:p.id+':'+modelId, modelId, providerId:p.id, label:modelId, isFree:modelId.endsWith(':free') })));
+  if(pathname === '/api/runtimes') return json({runtimes:[]});
+  if(pathname === '/api/providers') {
+    if(req.method==='GET') return json({providers:accounts.map(p=>({...p,configured:true})),models});
+    const body=await req.json();
+    const { KeystoreSecretStore } = await import('./adapters');
+    const vault = new KeystoreSecretStore();
+    const save=(rows:ProviderRecord[])=>localStorage.setItem('openmomo.mobile.providers',JSON.stringify(rows));
+    if(body.action==='delete'){
+      const account=accounts.find(p=>p.id===body.providerId);
+      if(account?.keyRef) await vault.remove('vault:'+account.keyRef);
+      save(accounts.filter(p=>p.id!==body.providerId));
+      if(state.settings.llmProvider===body.providerId)updateMobileState(s=>{s.settings.llmProvider='';s.settings.llmModel=''});
+      return json({ok:true});
+    }
+    const key=String(body.apiKey||'').trim(), name=String(body.provider||guess(key)||'');
+    if(!name||!key)return json({error:'Choose a provider and enter its key.'},400);
+    const ids=await discover(name,key);
+    if(body.action==='detect')return json({ok:true,models:ids,detection:{providerName:name}});
+    if(body.action!=='save')return json({error:'Unknown action'},400);
+    const id=crypto.randomUUID(), account={id,keyRef:id,name:name+' · '+(body.name?.trim()||id.slice(-6)),baseUrl:endpoints[name],models:ids};
+    await vault.set('vault:'+id,key);
+    try {save([...accounts,account])} catch(e){await vault.remove('vault:'+id);throw e}
+    updateMobileState(s=>{s.settings.llmProvider=id;s.settings.llmModel=ids[0]});
+    return json({ok:true,provider:account,models:ids.map(id=>({id}))});
+  }
   if (pathname === "/api/state") {
     return json({
       state: {
@@ -247,6 +276,8 @@ async function dynamicHandler(pathname: string, req: Request): Promise<Response>
       },
       workspace: state.workspace,
       integrations: {
+        providers: accounts, models, subscription:{runtimes:[]},voice:{packs:[]},localModels:[],mcp:{servers:[]},storage:{bytesUsed:0,budgetBytes:314572800,blobs:0},
+        llm:{configured:accounts.some(p=>p.id===state.settings.llmProvider),kind:'api_key',provider:state.settings.llmProvider,model:state.settings.llmModel},
         shell: {
           desktopReady: false,
           mobileEnabled: Boolean(state.settings.mobileShellEnabled),

@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { execFile, spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { getAppDataDir, getDb } from "../storage/db";
 import type { RuntimeStatus } from "@/lib/types";
 
@@ -66,7 +66,7 @@ export const RUNTIME_CATALOG: RuntimeDescriptor[] = [
     urlForPlatform: (platform, arch) =>
       `https://storage.googleapis.com/claude-code-dist-${platform === "win32" ? "win" : platform === "darwin" ? "darwin" : "linux"}-${arch}/claude-code/claude-code-releases/latest/claude`,
     freeTier: false,
-    loginArgs: ["setup-token"],
+    loginArgs: ["auth", "login"],
     versionArgs: ["--version"],
   },
   {
@@ -372,16 +372,16 @@ export async function checkRuntimeUpdates(): Promise<{ id: string; updateAvailab
 }
 
 /** Triggers the runtime's native personal-account login (browser OAuth loopback). */
-export function triggerNativeLogin(id: string): { started: boolean; detail: string } {
-  const desc = RUNTIME_CATALOG.find((d) => d.id === id);
-  const status = listRuntimes().find((r) => r.id === id);
-  if (!desc || !status?.installed) return { started: false, detail: "Runtime not installed." };
-  try {
-    const child = spawn(status.installPath, desc.loginArgs, { stdio: ["ignore", "inherit", "inherit"], detached: true });
-    child.unref();
-    persistRuntime(id, { meta: { loggedIn: true } });
-    return { started: true, detail: `${desc.displayName} native login started (credentials stay inside the provider's own login flow).` };
-  } catch (err) {
-    return { started: false, detail: err instanceof Error ? err.message : String(err) };
-  }
+export async function triggerNativeLogin(id:string) {
+  if(id!=='codex' && id!=='claude')return {started:false,detail:'Use the official CLI in a terminal.'};
+  const status=listRuntimes().find(r=>r.id===id);
+  const exe=status?.installed ? status.installPath : id;
+  const run=(args:string[])=>new Promise<boolean>(resolve=>{
+    execFile(exe,args,{timeout:150000,windowsHide:true},err=>resolve(!err));
+  });
+  const login=id==='codex'?['login']:['auth','login'];
+  if(!await run(login))return {started:false,detail:`Install ${id} or run ${id} ${login.join(' ')} in a terminal.`};
+  const verified=await run(id==='codex'?['login','status']:['auth','status']);
+  if(status?.installed)persistRuntime(id,{meta:{loggedIn:verified}});
+  return {started:true,detail:verified?`${id} CLI signed in.`:'Could not confirm CLI sign-in.'};
 }

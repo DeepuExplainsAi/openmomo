@@ -1,5 +1,6 @@
 "use client";
 
+import { providers as catalog } from "@/catalog";
 import React, { useEffect, useRef, useState } from "react";
 import type {
   IntegrationStatus,
@@ -62,9 +63,8 @@ export function SettingsView({
   // --- Subscription runtimes (spec §3.1) ---
   const [runtimes, setRuntimes] = useState<RuntimeStatus[]>(integrations.subscription.runtimes);
   const [busyRuntime, setBusyRuntime] = useState("");
-  const [pasteCode, setPasteCode] = useState("");
-  const [pasteProvider, setPasteProvider] = useState("claude");
-
+  const [provider,setProvider]=useState('');
+  const [account,setAccount]=useState('');
   // --- Local models (spec §3.3) ---
   const [localServers, setLocalServers] = useState<LocalServerStatus[]>([]);
   const [customLocalUrl, setCustomLocalUrl] = useState("http://127.0.0.1:8080");
@@ -146,6 +146,7 @@ export function SettingsView({
 
   useEffect(() => {
     refreshProviders();
+    void fetch("/api/runtimes").then(r=>r.json()).then(d=>setRuntimes(d.runtimes||[])).catch(()=>flash("Could not load CLIs"));
     refreshVoice();
     refreshLocal();
     refreshTools();
@@ -160,7 +161,7 @@ export function SettingsView({
       const res = await fetch("/api/providers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "detect", apiKey: apiKeyDraft }),
+        body: JSON.stringify({ action: "detect", provider, name:account, apiKey: apiKeyDraft }),
       });
       const data = await res.json();
       if (data.ok) {
@@ -170,7 +171,7 @@ export function SettingsView({
         setDetectionInfo(null);
         flash(data.error || "Could not detect provider for this key.");
       }
-    } finally {
+    } catch {flash("Could not reach provider service.")} finally {
       setDetecting(false);
     }
   };
@@ -182,22 +183,22 @@ export function SettingsView({
       const res = await fetch("/api/providers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "save", apiKey: apiKeyDraft }),
+        body: JSON.stringify({ action: "save", provider, name:account, apiKey: apiKeyDraft }),
       });
       const data = await res.json();
       if (data.ok) {
         // Spec §3.2: save → encrypt to vault → INSTANT auto-clear of the input box.
-        setApiKeyDraft("");
+        setApiKeyDraft(""); setAccount(""); setActiveModel(data.models[0].id);
         setDetectionInfo(null);
         if (data.provider?.id) {
-          await onSaveSettings({ settings: { llmProvider: data.provider.id, llmModel: models[0]?.modelId || settings.llmModel } });
+          await onSaveSettings({ settings: { llmProvider: data.provider.id, llmModel: data.models[0].id } });
         }
         await refreshProviders();
         flash(`Key saved to encrypted vault · ${data.models?.length || 0} models added (FREE first) · input cleared`);
       } else {
         flash(data.error || "Save failed.");
       }
-    } finally {
+    } catch {flash("Could not reach provider service.")} finally {
       setDetecting(false);
     }
   };
@@ -225,20 +226,9 @@ export function SettingsView({
         setRuntimes(rd.runtimes || []);
       }
       flash(data.detail || data.error || `Runtime ${action} complete.`);
-    } finally {
+    } catch {flash("Check your terminal and retry login.")} finally {
       setBusyRuntime("");
     }
-  };
-
-  const handlePasteAuth = async () => {
-    const res = await fetch("/api/runtimes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "exchange_code", providerId: pasteProvider, code: pasteCode }),
-    });
-    const data = await res.json();
-    flash(data.message || data.error || "Code exchanged.");
-    if (data.status === "authenticated") setPasteCode("");
   };
 
   // ---- Local models ----
@@ -397,7 +387,7 @@ export function SettingsView({
             key={n.id}
             type="button"
             onClick={() => setTab(n.id)}
-            className={`flex h-[36px] w-full shrink-0 items-center whitespace-nowrap rounded-[10px] px-2.5 text-left text-[14px] cursor-pointer ${
+            className={`flex h-[40px] w-auto md:w-full shrink-0 items-center whitespace-nowrap rounded-[10px] px-2.5 text-left text-[14px] cursor-pointer ${
               tab === n.id ? "bg-[#262627] font-medium text-white" : "text-[#D4D4D8] hover:bg-[#222224]"
             }`}
           >
@@ -426,11 +416,11 @@ export function SettingsView({
       {/* Main Settings Canvas */}
       <div className="flex h-full min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-5 md:px-12 md:py-8">
         {toast && (
-          <div className="rounded-[12px] border border-[#50AE3D]/40 bg-[#1B2B1D] px-4 py-2.5 text-[13px] text-[#95E883]">{toast}</div>
+          <div className="rounded-[12px] border border-slate-600 bg-slate-800 px-4 py-2.5 text-[13px] text-white">{toast}</div>
         )}
 
         {/* Overview Runtime Bar */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="hidden md:grid gap-4 md:grid-cols-3">
           <div className="flex flex-col gap-1 rounded-[16px] border border-[#343436] bg-[#28292B] p-4">
             <span className="text-[12px] text-[#93969B]">Active Model</span>
             <span className="text-[15px] font-semibold text-white">{settings.llmModel || "None selected"}</span>
@@ -470,19 +460,17 @@ export function SettingsView({
 
         {/* TAB: MODELS & API KEYS — Universal Auto-Detect Box (spec §3.2) */}
         {tab === "models" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Universal API Key Box</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
-                Paste ANY provider API key — OpenRouter, Gemini, Groq, Anthropic, OpenAI, DeepSeek, xAI, Together, Fireworks or any
-                OpenAI-compatible endpoint. We auto-detect the provider, fetch all live models, and sort FREE models first.
-                One box replaces every per-provider form.
+                Choose the issuer for ambiguous keys. Each save adds a separate account.
               </p>
             </div>
-
-            <div className="flex flex-col gap-2">
-              <span className="text-[12px] font-medium text-[#93969B]">Paste API key (auto-detect)</span>
-              <div className="flex gap-2">
+            <div className="flex flex-col gap-3">
+              <select className="rounded-lg bg-zinc-800 p-3" value={provider} onChange={e=>setProvider(e.target.value)}><option value="">Auto-detect provider</option>{Object.keys(catalog).map(n=><option key={n}>{n}</option>)}</select>
+              <input className="rounded-lg bg-zinc-800 p-3" placeholder="Account name (optional)" maxLength={40} value={account} onChange={e=>setAccount(e.target.value)}/>
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="password"
                   value={apiKeyDraft}
@@ -563,10 +551,10 @@ export function SettingsView({
                     type="button"
                     onClick={() => handleSelectModel(m.modelId, m.providerId)}
                     className={`flex w-full items-center justify-between border-b border-[#2B2B2D] px-3 py-2 text-left cursor-pointer hover:bg-[#28292B] ${
-                      activeModel === m.modelId ? "bg-[#262627]" : ""
+                      activeModel === m.modelId && settings.llmProvider===m.providerId ? "bg-[#262627]" : ""
                     }`}
                   >
-                    <span className="truncate text-[13px] text-white">{m.label}</span>
+                    <span className="truncate text-[13px] text-white">{m.label} · {providers.find(p=>p.id===m.providerId)?.name}</span>
                     <span className="flex items-center gap-2">
                       {m.isFree && (
                         <span className="rounded-full bg-[#1B2B1D] px-2 py-0.5 text-[10px] font-semibold text-[#95E883]">FREE</span>
@@ -586,19 +574,17 @@ export function SettingsView({
 
         {/* TAB: SUBSCRIPTION CLIs (spec §3.1) */}
         {tab === "subscription" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Subscription Providers (Managed CLIs)</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
-                Desktop: download official provider CLIs into the shared local runtime store (SHA-256 pinned, never touches your
-                system PATH) and sign in with the provider&apos;s own browser login — your credentials never pass through this app.
-                Android: use the code-paste flow below.
+                On your laptop, install the official Codex or Claude CLI and sign in below. The CLI keeps its own session, separate from API keys.
               </p>
             </div>
 
             <div className="flex flex-col gap-2">
-              {runtimes.map((r) => (
-                <div key={r.id} className="flex items-center justify-between rounded-[10px] border border-[#2B2B2D] bg-[#1B1B1D] px-3 py-2.5">
+              {runtimes.filter(r=>["claude","codex"].includes(r.id)).map((r) => (
+                <div key={r.id} className="flex flex-wrap gap-3 items-center justify-between rounded-[10px] border border-[#2B2B2D] bg-[#1B1B1D] px-3 py-2.5">
                   <div className="flex flex-col">
                     <span className="text-[13px] text-white">
                       {r.displayName}
@@ -609,79 +595,22 @@ export function SettingsView({
                     </span>
                   </div>
                   <div className="flex gap-2">
-                    {!r.installed ? (
-                      <button
-                        type="button"
-                        onClick={() => handleRuntimeAction(r.id, "install")}
-                        disabled={busyRuntime === r.id}
-                        className="rounded-[8px] bg-[#4591F7] px-3 py-1.5 text-[12px] text-white hover:bg-[#3B82E8] cursor-pointer disabled:opacity-40"
-                      >
-                        {busyRuntime === r.id ? "Downloading…" : "Download"}
-                      </button>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleRuntimeAction(r.id, "login")}
-                          className="rounded-[8px] border border-[#3C3D40] px-3 py-1.5 text-[12px] text-[#D4D4D8] hover:bg-[#343638] cursor-pointer"
-                        >
-                          Sign in
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRuntimeAction(r.id, "remove")}
-                          className="rounded-[8px] border border-[#3C3D40] px-3 py-1.5 text-[12px] text-[#E5AE2B] hover:bg-[#343638] cursor-pointer"
-                        >
-                          Remove
-                        </button>
-                      </>
-                    )}
+                    <button type="button" disabled={!!busyRuntime} onClick={()=>handleRuntimeAction(r.id,"login")} className="cursor-pointer rounded-lg bg-blue-600 px-4 py-3 text-sm">{busyRuntime===r.id?'Waiting for browser…':'Sign in'}</button>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex flex-col gap-2 rounded-[12px] border border-[#2B2B2D] bg-[#1B1B1D] p-4">
-              <span className="text-[13px] font-medium text-white">Android / device-code paste flow</span>
-              <p className="text-[12px] text-[#93969B]">
-                Tap a provider login in the app, then paste the Authorization Code / Device Code here. Tokens are stored encrypted
-                in the Android Keystore and streams run directly from the provider endpoint.
-              </p>
-              <div className="flex gap-2">
-                <select
-                  value={pasteProvider}
-                  onChange={(e) => setPasteProvider(e.target.value)}
-                  className="rounded-[10px] border border-[#3C3D40] bg-[#1B1B1D] px-3 py-2 text-[13px] text-white"
-                >
-                  <option value="claude">Claude</option>
-                  <option value="codex">ChatGPT / Codex</option>
-                  <option value="gemini">Gemini (Free)</option>
-                  <option value="grok">Grok</option>
-                  <option value="opencode">OpenCode (Free)</option>
-                </select>
-                <input
-                  value={pasteCode}
-                  onChange={(e) => setPasteCode(e.target.value)}
-                  placeholder="Paste authorization / device code…"
-                  className="flex-1 rounded-[10px] border border-[#3C3D40] bg-[#1B1B1D] px-3 py-2 text-[13px] text-white outline-none focus:border-[#4591F7]"
-                  style={{ fontFamily: "var(--font-mono)" }}
-                />
-                <button
-                  type="button"
-                  onClick={handlePasteAuth}
-                  disabled={!pasteCode.trim()}
-                  className="rounded-[10px] bg-[#4591F7] px-4 py-2 text-[13px] text-white hover:bg-[#3B82E8] cursor-pointer disabled:opacity-40"
-                >
-                  Exchange code
-                </button>
-              </div>
+            <div className="grid gap-3 text-sm">
+              <p>Open a provider in your browser. This does not grant API access. On Android, use Models & API Keys for in-app chat.</p>
+              {Object.entries({ChatGPT:'https://chatgpt.com/',Claude:'https://claude.ai/login',Gemini:'https://gemini.google.com/'}).map(([name,url])=><a key={name} href={url} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-zinc-700 p-4 text-blue-300">Open {name} ↗</a>)}
             </div>
           </div>
         )}
 
         {/* TAB: LOCAL MODELS (spec §3.3) */}
         {tab === "local" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Local Models</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
@@ -759,7 +688,7 @@ export function SettingsView({
 
         {/* TAB: OFFLINE VOICE (spec §4.2) */}
         {tab === "voice" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Offline Voice Engine (ONNX)</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
@@ -842,7 +771,7 @@ export function SettingsView({
 
         {/* TAB: BUILT-IN TOOLS (spec §2, §4.1, §4.3) */}
         {tab === "tools" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Built-in Tools & Permissions</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
@@ -941,7 +870,7 @@ export function SettingsView({
 
         {/* TAB: AGENTMAIL */}
         {tab === "agentmail" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">AgentMail Inbox</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
@@ -966,7 +895,7 @@ export function SettingsView({
 
         {/* TAB: TASKS */}
         {tab === "tasks" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Scheduled Tasks & Heartbeat</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">
@@ -1032,7 +961,7 @@ export function SettingsView({
 
         {/* TAB: STORAGE & PRIVACY (spec §5) */}
         {tab === "storage" && (
-          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-6">
+          <div className="flex max-w-[820px] flex-col gap-5 rounded-[18px] border border-[#2B2B2D] bg-[#202123] p-4 md:p-6">
             <div>
               <h2 className="text-[20px] font-semibold text-white">Ultra-Low Storage Engine</h2>
               <p className="mt-1 text-[13px] text-[#93969B]">

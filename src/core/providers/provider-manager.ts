@@ -103,7 +103,7 @@ export function resolveChatConfig(settings: RuntimeSettings): ResolvedChatConfig
   });
 
   const extraHeaders: Record<string, string> | undefined =
-    provider.id === "openrouter"
+    provider.id.startsWith("openrouter")
       ? { "HTTP-Referer": "https://openmomo.local", "X-Title": "OpenMomo" }
       : undefined;
 
@@ -111,7 +111,7 @@ export function resolveChatConfig(settings: RuntimeSettings): ResolvedChatConfig
     providerId: provider.id,
     kind: provider.kind,
     model: model || provider.defaultModel || "default",
-    baseURL: baseURL.endsWith("/v1") ? baseURL : `${baseURL.replace(/\/$/, "")}/v1`,
+    baseURL: provider.kind === "api_key" || baseURL.endsWith("/v1") ? baseURL : `${baseURL.replace(/\/$/, "")}/v1`,
     apiKey,
     extraHeaders,
   };
