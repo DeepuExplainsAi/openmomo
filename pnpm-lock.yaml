@@ -33,8 +33,8 @@ importers:
         specifier: 9.0.2
         version: 9.0.2(@capacitor/core@9.2.0)
       '@composio/core':
-        specifier: 0.35.0
-        version: 0.35.0(ws@8.23.3)(zod@4.6.7)
+        specifier: 0.36.0
+        version: 0.36.0(ws@8.23.3)(zod@4.6.7)
       '@paper-design/shaders-react':
         specifier: 0.0.84
         version: 0.0.84(@types/react@19.3.4)(react@19.3.1)
@@ -151,8 +151,8 @@ packages:
   '@cfworker/json-schema@4.1.8':
     resolution: {integrity: sha512-VwbbNDbsYFimYnp9xSdm37HwWj8EAomlWWdPB37wzxUF6CREMB5jXvJB2+/EwLiOVmbyotefzWekLWCwVhMM8Q==}
 
-  '@composio/client@2.6.1':
-    resolution: {integrity: sha512-Sy1qNY180bwoar0oq8ZENupM+lsBtJvIWt4of5zBl2vHWIEhEQKhlr1CLkW9D5+evlZl8i9maqX+VecsUGjzRg==}
+  '@composio/client@2.7.0':
+    resolution: {integrity: sha512-csMCjcK8V4obWTtKz1hE1eTuJl5I4rz/IqmNpBYZNNx27CZZmsxk4Lu2fGy2GGFEoMsA9ZVypXeltftEo0rKqg==}
     engines: {node: '>=22'}
     peerDependencies:
       effect: '*'
@@ -160,8 +160,8 @@ packages:
       effect:
         optional: true
 
-  '@composio/core@0.35.0':
-    resolution: {integrity: sha512-4cN4JQLU7SkVIpAppysssvIliDO2FcQ7bzJIoCOzkcOdeFscPxnyJ8gwR5tlq26YQwlPuwfUCFQl+sztw3kLDA==}
+  '@composio/core@0.36.0':
+    resolution: {integrity: sha512-79WF0rmqXOa91ouLwtX5ezh67PzcCHOyP2FkT4zotiC/xpOS4zxwpEwTGAP4SPPTgvzFPfq+CvuTeslAXzXoGg==}
     engines: {node: '>=22.22.3'}
     peerDependencies:
       zod: '>=4.1.13 <5'
@@ -2407,11 +2407,11 @@ snapshots:
 
   '@cfworker/json-schema@4.1.8': {}
 
-  '@composio/client@2.6.1': {}
+  '@composio/client@2.7.0': {}
 
-  '@composio/core@0.35.0(ws@8.23.3)(zod@4.6.7)':
+  '@composio/core@0.36.0(ws@8.23.3)(zod@4.6.7)':
     dependencies:
-      '@composio/client': 2.6.1
+      '@composio/client': 2.7.0
       '@composio/json-schema-to-zod': 0.5.0(zod@4.6.7)
       '@types/json-schema': 7.0.15
       is-fs-case-sensitive: 2.0.0
