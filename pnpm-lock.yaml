@@ -30,8 +30,8 @@ importers:
         specifier: 9.0.2
         version: 9.0.2(@capacitor/core@9.2.0)
       '@capgo/capacitor-secure-storage':
-        specifier: 9.0.2
-        version: 9.0.2(@capacitor/core@9.2.0)
+        specifier: 9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       '@composio/core':
         specifier: 0.35.0
         version: 0.35.0(ws@8.23.3)(zod@4.6.7)
@@ -143,8 +143,8 @@ packages:
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
 
-  '@capgo/capacitor-secure-storage@9.0.2':
-    resolution: {integrity: sha512-wSNsdcSaJm3AOcDsh0MHxgnYCd2ghDmYIdoZJHoiI+yCUHRQg+dVHG7oBrQMN+PuKHrULy/PdCjOeTA2xaZPiQ==}
+  '@capgo/capacitor-secure-storage@9.0.3':
+    resolution: {integrity: sha512-zB2MUjj9LvDKc2S1m7XE3YIl/jTNoeg12/Wo4ebuO2a8aHudJ1yJBTVbBBIMrfuqmEYSBd1lh4ho/DnBMru+NQ==}
     peerDependencies:
       '@capacitor/core': ^9.0.0
 
@@ -2401,7 +2401,7 @@ snapshots:
 
   '@capacitor/synapse@1.0.4': {}
 
-  '@capgo/capacitor-secure-storage@9.0.2(@capacitor/core@9.2.0)':
+  '@capgo/capacitor-secure-storage@9.0.3(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
