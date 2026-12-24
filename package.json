@@ -36,7 +36,7 @@
     "@paper-design/shaders-react": "0.0.84",
     "agentmail": "0.5.60",
     "next": "16.5.2",
-    "openai": "7.76.0",
+    "openai": "7.80.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
