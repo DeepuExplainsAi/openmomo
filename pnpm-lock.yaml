@@ -39,8 +39,8 @@ importers:
         specifier: 0.0.84
         version: 0.0.84(@types/react@19.3.4)(react@19.3.1)
       agentmail:
-        specifier: 0.5.60
-        version: 0.5.60
+        specifier: 0.5.61
+        version: 0.5.61
       next:
         specifier: 16.5.2
         version: 16.5.2(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -941,8 +941,8 @@ packages:
     engines: {node: '>=18.18'}
     hasBin: true
 
-  agentmail@0.5.60:
-    resolution: {integrity: sha512-CC+wcmsCRaGXhwWKFBAI3PjrlYrBBzQUhXRGoT64loF9xuGhqKq2AltKKsrKFjatlayS2GVwaLEGJwxKiBraZA==}
+  agentmail@0.5.61:
+    resolution: {integrity: sha512-NL96+XmPyUI3L8hktVeYXsQp5mHl1PqczZKKLzLhWvVmm3rgEj4Pr86lsGRdvZpXgFlPOby9th41XZQJuSEOiw==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@x402/fetch': ^2
@@ -3101,7 +3101,7 @@ snapshots:
 
   agent-cli-detector@0.1.8: {}
 
-  agentmail@0.5.60:
+  agentmail@0.5.61:
     dependencies:
       ws: 8.23.3
     transitivePeerDependencies:
